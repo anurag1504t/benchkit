@@ -77,7 +77,15 @@ impl Reporter {
         );
         println!("{}", "-".repeat(120));
 
-        for (pg_result, sqlite_result) in postgres_results.iter().zip(sqlite_results.iter()) {
+        for pg_result in postgres_results {
+            // Pair results by operation name, not by position
+            let Some(sqlite_result) = sqlite_results
+                .iter()
+                .find(|r| r.operation == pg_result.operation)
+            else {
+                continue;
+            };
+
             let pg_mean = pg_result.statistics.mean;
             let sqlite_mean = sqlite_result.statistics.mean;
 
@@ -90,11 +98,11 @@ impl Reporter {
             let diff = (pg_mean - sqlite_mean).abs() / pg_mean.min(sqlite_mean) * 100.0;
 
             println!(
-                "{:<20} {:<15.2} {:<15.2} {:<15.1}% {:<30}",
+                "{:<20} {:<15.2} {:<15.2} {:<15} {:<30}",
                 pg_result.operation.cyan(),
                 pg_mean,
                 sqlite_mean,
-                diff,
+                format!("{:.1}%", diff),
                 format!("{} ({:.2}x faster)", faster, speedup)
             );
         }
@@ -102,7 +110,7 @@ impl Reporter {
         println!("{}", "=".repeat(120).bright_magenta());
     }
 
-    pub fn print_detailed_comparison(results_by_db: &std::collections::HashMap<String, Vec<BenchmarkResult>>) {
+    pub fn print_detailed_comparison(results_by_db: &std::collections::BTreeMap<String, Vec<BenchmarkResult>>) {
         println!("\n{}", "=".repeat(140).bright_magenta());
         println!("{}", "DETAILED PERFORMANCE COMPARISON".bright_green().bold());
         println!("{}", "=".repeat(140).bright_magenta());

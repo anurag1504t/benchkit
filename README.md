@@ -6,7 +6,7 @@ It is a learning project, not a rigorous benchmark. Read [What the benchmarks me
 
 ## Features
 
-- Basic operations on a single table: insert, count, range count, update, delete
+- Basic operations on a single table: batched insert, full fetch, range fetch, update, delete
 - Optional multi-table workload (users, products, orders) with join, aggregation and analytics queries
 - Each operation runs several times; reports mean, median, min, max, p95, p99 and standard deviation
 - Colour-coded terminal tables, plus JSON and CSV export
@@ -31,7 +31,7 @@ createdb benchmark
 POSTGRES_URL="postgres://postgres:postgres@localhost/benchmark" cargo run --release
 ```
 
-> **Use a throwaway database.** The tool creates and drops tables named `benchmark_data`, `users`, `products` and `orders`, the last three with `DROP TABLE ... CASCADE`. It also prints the connection URL, password included, to the terminal.
+> **Use a throwaway database.** The tool drops and recreates tables named `benchmark_data`, `users`, `products` and `orders`, the last three with `DROP TABLE ... CASCADE`, at the start and again at the end of a run.
 
 Change the workload:
 
@@ -46,21 +46,21 @@ ENABLE_COMPLEX_QUERIES=true USER_COUNT=5000 PRODUCT_COUNT=2000 ORDER_COUNT=10000
 cargo run --release
 ```
 
-Use an on-disk SQLite database. `?mode=rwc` creates the file if it does not exist; without it the run fails with "unable to open database file":
+Use an on-disk SQLite database (the file is created if it does not exist):
 
 ```bash
-SQLITE_URL='sqlite:./benchmark.db?mode=rwc' cargo run --release
+SQLITE_URL=sqlite:./benchmark.db cargo run --release
 ```
 
 ## Configuration
 
-All settings are environment variables. The tool does not read a `.env` file; `.env.example` only documents the variables. A value that fails to parse falls back to its default without a warning.
+All settings are environment variables. The tool does not read a `.env` file; `.env.example` only documents the variables. Counts must be whole numbers of 1 or more; anything else prints a warning and uses the default.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `ITERATIONS` | Times each operation is run | 5 |
 | `INSERT_COUNT` | Rows inserted into the basic table | 1000 |
-| `INSERT_BATCH_SIZE` | Loop chunk size for inserts (does not change the SQL, see below) | 100 |
+| `INSERT_BATCH_SIZE` | Rows per multi-row `INSERT` statement (capped at 10000) | 100 |
 | `UPDATE_BATCH_SIZE` | Rows updated (`id <= N`) | 50 |
 | `DELETE_BATCH_SIZE` | Rows deleted (`id <= N`) | 50 |
 | `ENABLE_COMPLEX_QUERIES` | Run the multi-table workload (`true` or `1`) | false |
@@ -81,39 +81,49 @@ Times are in milliseconds.
 
 ## What the benchmarks measure
 
-The operation names in the output are broader than what the code does today.
+| Label | What runs | "Records" |
+|-------|-----------|-----------|
+| `INSERT (batched)` | Multi-row `INSERT` statements of `INSERT_BATCH_SIZE` rows into an empty table, each statement its own transaction | rows inserted |
+| `SELECT ALL` | Fetches every row of the table | rows fetched |
+| `SELECT RANGE` | Fetches the rows in a range of an unindexed column (a tenth of the table) | rows fetched |
+| `UPDATE` | One statement updating `id <= UPDATE_BATCH_SIZE`; the same rows and the same work every iteration | rows updated |
+| `DELETE` | One statement deleting `id <= DELETE_BATCH_SIZE`; the table is rebuilt between iterations | rows deleted |
+| `INSERT Users` / `Products` / `Orders` | One single-row `INSERT` per record into an empty table, each its own transaction | rows inserted |
+| `AGGREGATE` | Count and sum of products per category | groups fetched |
+| `JOIN` | Orders joined to users and products with a filter on each | rows fetched |
+| `ANALYTICS` | Per-user order count, total spend and average product price | rows fetched |
 
-| Label | What actually runs |
-|-------|--------------------|
-| `INSERT (batched)` | One `INSERT` statement per row, each in its own implicit transaction. There are no multi-row inserts and no explicit transaction, so `INSERT_BATCH_SIZE` has no effect on the SQL. |
-| `SELECT ALL` | `SELECT COUNT(*)` on the table. No rows are fetched. |
-| `SELECT RANGE` | `SELECT COUNT(*)` with a range filter on an unindexed column. |
-| `UPDATE` | One statement updating `id <= N`. Every iteration updates the same rows. |
-| `DELETE` | One statement deleting `id <= N`. Only the first iteration deletes anything: the rows re-inserted afterwards get new, higher ids, so later iterations match nothing and pull the mean down. |
-| `INSERT Users` / `Products` / `Orders` | One `INSERT` per row. The products table is not reset between iterations, so it grows during that step. |
-| `AGGREGATE` | A `GROUP BY` count that reads only the first group. |
-| `JOIN`, `ANALYTICS` | A three-table join count, and a count over a grouped join subquery. |
+Throughput is records divided by the mean time.
 
-Other things to keep in mind:
+Both databases are loaded with identical data: the multi-table workload is generated from a fixed seed, so it is also the same on every run.
 
-- The comparison is not like for like. SQLite runs in-process, by default in memory. PostgreSQL is a separate server reached over a socket, and every statement is a round trip plus a durable commit. Most of the gap in the insert numbers is that, not query execution speed.
-- Throughput is `records / mean time`. For the count and query operations the "records" value is the iteration count, so their throughput figures and "Records" column carry no meaning.
+Things to keep in mind when reading the numbers:
+
+- The comparison is not like for like. SQLite runs in-process, by default in memory. PostgreSQL is a separate server reached over a socket, so every statement is a round trip and every write is a durable commit. That, not query execution, is most of the gap on the small write operations, and it is why the single-row `INSERT Users` step is so much slower than the batched insert.
+- All statements run one at a time on a single connection. Nothing here measures concurrency.
+- The tables are small and have no indexes beyond the primary keys.
 - Percentiles use nearest rank. With the default 5 iterations, p95 and p99 both equal the maximum.
-- There is no warm-up run, and the first iteration often includes connection and cache effects.
+- There is no warm-up run, so the first iteration often includes cache effects.
 
 ## Example results
 
-One local run with default settings, PostgreSQL on localhost and SQLite in memory. Mean times in milliseconds:
+One local run with `ENABLE_COMPLEX_QUERIES=true` and otherwise default settings: SQLite in memory, PostgreSQL 16 in a Docker container on the same laptop. Mean times in milliseconds:
 
-| Operation | PostgreSQL | SQLite |
-|-----------|-----------:|-------:|
-| INSERT (batched), 1000 rows | 767.46 | 36.38 |
-| SELECT ALL | 14.25 | 0.05 |
-| SELECT RANGE | 9.47 | 0.08 |
-| UPDATE, 50 rows | 12.10 | 0.07 |
-| DELETE, 50 rows | 1.33 | 0.03 |
+| Operation | Records | PostgreSQL | SQLite |
+|-----------|--------:|-----------:|-------:|
+| INSERT (batched) | 1000 | 12.65 | 0.61 |
+| SELECT ALL | 1000 | 1.17 | 1.07 |
+| SELECT RANGE | 100 | 0.54 | 0.11 |
+| UPDATE | 50 | 0.72 | 0.03 |
+| DELETE | 50 | 0.66 | 0.05 |
+| INSERT Users | 1000 | 314.23 | 31.86 |
+| INSERT Products | 500 | 174.26 | 16.01 |
+| INSERT Orders | 2000 | 696.17 | 63.43 |
+| AGGREGATE | 6 | 0.63 | 0.11 |
+| JOIN | 1707 | 1.29 | 2.44 |
+| ANALYTICS | 867 | 1.68 | 2.57 |
 
-These illustrate the output, with all the caveats above. They are not a statement about which database is faster.
+These illustrate the output, with the caveats above. They are not a statement about which database is faster.
 
 ## Project layout
 

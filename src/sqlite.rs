@@ -1,7 +1,9 @@
 use async_trait::async_trait;
 use anyhow::Result;
-use sqlx::sqlite::{SqlitePool, SqlitePoolOptions};
-use crate::database::Database;
+use std::str::FromStr;
+use sqlx::sqlite::{SqliteConnectOptions, SqlitePool, SqlitePoolOptions};
+use sqlx::QueryBuilder;
+use crate::database::{Database, MAX_ROWS_PER_INSERT};
 use crate::data_generator::{UserRecord, ProductRecord, OrderRecord};
 
 pub struct SqliteDb {
@@ -10,9 +12,17 @@ pub struct SqliteDb {
 
 impl SqliteDb {
     pub async fn new(url: &str) -> Result<Self> {
+        // Create the file for on-disk URLs such as `sqlite:./benchmark.db`
+        let options = SqliteConnectOptions::from_str(url)?.create_if_missing(true);
+
         let pool = SqlitePoolOptions::new()
-            .max_connections(1) // SQLite works best with single connection
-            .connect(url)
+            // One connection only: every connection to `sqlite::memory:` is a
+            // separate empty database. For the same reason the connection must
+            // never be recycled mid-run.
+            .max_connections(1)
+            .idle_timeout(None)
+            .max_lifetime(None)
+            .connect_with(options)
             .await?;
 
         Ok(Self { pool })
@@ -45,64 +55,52 @@ impl Database for SqliteDb {
         Ok(())
     }
 
-    async fn insert_batch(&self, count: usize) -> Result<()> {
-        for i in 0..count {
-            sqlx::query(
-                "INSERT INTO benchmark_data (name, value, description)
-                 VALUES (?, ?, ?)"
-            )
-            .bind(format!("Record {}", i))
-            .bind(i as i32)
-            .bind(format!("Description for record {}", i))
-            .execute(&self.pool)
-            .await?;
-        }
-
-        Ok(())
-    }
-
     async fn select_all(&self) -> Result<usize> {
-        let result: (i64,) = sqlx::query_as("SELECT COUNT(*) FROM benchmark_data")
-            .fetch_one(&self.pool)
-            .await?;
+        let rows: Vec<(i64, String, i64, Option<String>)> = sqlx::query_as(
+            "SELECT id, name, value, description FROM benchmark_data"
+        )
+        .fetch_all(&self.pool)
+        .await?;
 
-        Ok(result.0 as usize)
+        Ok(rows.len())
     }
 
     async fn select_range(&self, start: i32, end: i32) -> Result<usize> {
-        let result: (i64,) = sqlx::query_as(
-            "SELECT COUNT(*) FROM benchmark_data WHERE value >= ? AND value < ?"
+        let rows: Vec<(i64, String, i64, Option<String>)> = sqlx::query_as(
+            "SELECT id, name, value, description FROM benchmark_data
+             WHERE value >= ? AND value < ?"
         )
         .bind(start)
         .bind(end)
-        .fetch_one(&self.pool)
+        .fetch_all(&self.pool)
         .await?;
 
-        Ok(result.0 as usize)
+        Ok(rows.len())
     }
 
-    async fn update_batch(&self, count: usize) -> Result<()> {
-        sqlx::query(
+    async fn update_batch(&self, count: usize) -> Result<usize> {
+        // Derive the new value from `name` so every iteration does the same work
+        let result = sqlx::query(
             "UPDATE benchmark_data
-             SET description = 'Updated: ' || description
+             SET description = 'Updated: ' || name
              WHERE id <= ?"
         )
-        .bind(count as i32)
+        .bind(count as i64)
         .execute(&self.pool)
         .await?;
 
-        Ok(())
+        Ok(result.rows_affected() as usize)
     }
 
-    async fn delete_batch(&self, count: usize) -> Result<()> {
-        sqlx::query(
+    async fn delete_batch(&self, count: usize) -> Result<usize> {
+        let result = sqlx::query(
             "DELETE FROM benchmark_data WHERE id <= ?"
         )
-        .bind(count as i32)
+        .bind(count as i64)
         .execute(&self.pool)
         .await?;
 
-        Ok(())
+        Ok(result.rows_affected() as usize)
     }
 
     async fn setup_complex(&self) -> Result<()> {
@@ -169,20 +167,21 @@ impl Database for SqliteDb {
     }
 
     async fn insert_batch_sized(&self, records: usize, batch_size: usize) -> Result<()> {
+        let batch_size = batch_size.clamp(1, MAX_ROWS_PER_INSERT);
+
         for chunk_start in (0..records).step_by(batch_size) {
             let chunk_end = (chunk_start + batch_size).min(records);
 
-            for i in chunk_start..chunk_end {
-                sqlx::query(
-                    "INSERT INTO benchmark_data (name, value, description)
-                     VALUES (?, ?, ?)"
-                )
-                .bind(format!("Record {}", i))
-                .bind(i as i32)
-                .bind(format!("Description for record {}", i))
-                .execute(&self.pool)
-                .await?;
-            }
+            // One multi-row INSERT per batch
+            let mut builder = QueryBuilder::<sqlx::Sqlite>::new(
+                "INSERT INTO benchmark_data (name, value, description) "
+            );
+            builder.push_values(chunk_start..chunk_end, |mut row, i| {
+                row.push_bind(format!("Record {}", i))
+                    .push_bind(i as i32)
+                    .push_bind(format!("Description for record {}", i));
+            });
+            builder.build().execute(&self.pool).await?;
         }
 
         Ok(())
@@ -241,49 +240,50 @@ impl Database for SqliteDb {
     }
 
     async fn aggregate_query(&self) -> Result<usize> {
-        let result: (i64,) = sqlx::query_as(
-            "SELECT COUNT(*) FROM products WHERE price > 100 GROUP BY category"
+        let rows: Vec<(String, i64, i64)> = sqlx::query_as(
+            "SELECT category, COUNT(*), SUM(price)
+             FROM products
+             WHERE price > 100
+             GROUP BY category"
         )
-        .fetch_one(&self.pool)
-        .await
-        .unwrap_or((0,));
+        .fetch_all(&self.pool)
+        .await?;
 
-        Ok(result.0 as usize)
+        Ok(rows.len())
     }
 
     async fn join_query(&self) -> Result<usize> {
-        let result: (i64,) = sqlx::query_as(
-            "SELECT COUNT(*) FROM orders o
+        let rows: Vec<(i64, String, String, i64)> = sqlx::query_as(
+            "SELECT o.id, u.name, p.name, o.total_price
+             FROM orders o
              INNER JOIN users u ON o.user_id = u.id
              INNER JOIN products p ON o.product_id = p.id
              WHERE u.age > 25 AND p.price > 50"
         )
-        .fetch_one(&self.pool)
+        .fetch_all(&self.pool)
         .await?;
 
-        Ok(result.0 as usize)
+        Ok(rows.len())
     }
 
     async fn analytics_query(&self) -> Result<usize> {
-        let result: (i64,) = sqlx::query_as(
-            "SELECT COUNT(*) FROM (
-                SELECT
-                    u.id,
-                    u.name,
-                    COUNT(o.id) as order_count,
-                    SUM(o.total_price) as total_spent,
-                    AVG(p.price) as avg_product_price
-                FROM users u
-                LEFT JOIN orders o ON u.id = o.user_id
-                LEFT JOIN products p ON o.product_id = p.id
-                GROUP BY u.id, u.name
-                HAVING COUNT(o.id) > 0
-            )"
+        let rows: Vec<(i64, String, i64, Option<i64>, Option<f64>)> = sqlx::query_as(
+            "SELECT
+                u.id,
+                u.name,
+                COUNT(o.id) AS order_count,
+                SUM(o.total_price) AS total_spent,
+                CAST(AVG(p.price) AS REAL) AS avg_product_price
+             FROM users u
+             LEFT JOIN orders o ON u.id = o.user_id
+             LEFT JOIN products p ON o.product_id = p.id
+             GROUP BY u.id, u.name
+             HAVING COUNT(o.id) > 0"
         )
-        .fetch_one(&self.pool)
+        .fetch_all(&self.pool)
         .await?;
 
-        Ok(result.0 as usize)
+        Ok(rows.len())
     }
 
     fn name(&self) -> &str {
