@@ -1,0 +1,5 @@
+/target
+benchmark_results.*
+*.db
+.env
+.DS_Store
