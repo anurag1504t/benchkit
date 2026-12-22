@@ -3,7 +3,8 @@ use fake::faker::name::en::Name;
 use fake::faker::internet::en::SafeEmail;
 use fake::faker::company::en::CompanyName;
 use fake::faker::lorem::en::Sentence;
-use rand::Rng;
+use rand::{Rng, SeedableRng};
+use rand::rngs::StdRng;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -31,8 +32,10 @@ pub struct OrderRecord {
     pub total_price: i32,
 }
 
+const SEED: u64 = 0x62656e63686b6974; // "benchkit"
+
 pub struct DataGenerator {
-    rng: rand::rngs::ThreadRng,
+    rng: StdRng,
 }
 
 impl Default for DataGenerator {
@@ -44,14 +47,16 @@ impl Default for DataGenerator {
 impl DataGenerator {
     pub fn new() -> Self {
         Self {
-            rng: rand::thread_rng(),
+            // Fixed seed: every database is loaded with identical data, so
+            // query results and timings are comparable across backends and runs
+            rng: StdRng::seed_from_u64(SEED),
         }
     }
 
     pub fn generate_user(&mut self) -> UserRecord {
         UserRecord {
-            name: Name().fake(),
-            email: SafeEmail().fake(),
+            name: Name().fake_with_rng(&mut self.rng),
+            email: SafeEmail().fake_with_rng(&mut self.rng),
             age: self.rng.gen_range(18..80),
             score: self.rng.gen_range(0..1000),
         }
@@ -64,8 +69,12 @@ impl DataGenerator {
     pub fn generate_product(&mut self) -> ProductRecord {
         let categories = ["Electronics", "Clothing", "Food", "Books", "Toys", "Sports"];
         ProductRecord {
-            name: format!("{} {}", CompanyName().fake::<String>(), Faker.fake::<String>()),
-            description: Sentence(5..10).fake(),
+            name: format!(
+                "{} {}",
+                CompanyName().fake_with_rng::<String, _>(&mut self.rng),
+                Faker.fake_with_rng::<String, _>(&mut self.rng)
+            ),
+            description: Sentence(5..10).fake_with_rng(&mut self.rng),
             price: self.rng.gen_range(10..10000),
             category: categories[self.rng.gen_range(0..categories.len())].to_string(),
             stock: self.rng.gen_range(0..1000),

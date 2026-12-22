@@ -11,7 +11,7 @@ use anyhow::Result;
 use benchmark::BenchmarkRunner;
 use report::Reporter;
 use config::BenchmarkConfig;
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 use colored::*;
 
 #[tokio::main]
@@ -25,7 +25,8 @@ async fn main() -> Result<()> {
     config.print();
 
     let runner = BenchmarkRunner::new(config.clone());
-    let mut all_results = HashMap::new();
+    // Ordered map, so console and export output is in the same order every run
+    let mut all_results = BTreeMap::new();
 
     // Run PostgreSQL benchmark if configured
     if let Some(postgres_url) = &config.postgres_url {

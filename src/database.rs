@@ -2,6 +2,10 @@ use async_trait::async_trait;
 use anyhow::Result;
 use crate::data_generator::{UserRecord, ProductRecord, OrderRecord};
 
+/// Upper bound on rows per multi-row INSERT. Three bound columns per row keeps
+/// this under SQLite's 32,766 and PostgreSQL's 65,535 bind parameter limits.
+pub const MAX_ROWS_PER_INSERT: usize = 10_000;
+
 /// Common interface for database operations
 #[async_trait]
 pub trait Database {
@@ -17,23 +21,20 @@ pub trait Database {
     /// Clean up complex tables
     async fn teardown_complex(&self) -> Result<()>;
 
-    /// Insert a batch of records
-    async fn insert_batch(&self, count: usize) -> Result<()>;
-
-    /// Insert with configurable batch size
+    /// Insert `records` rows using one multi-row INSERT per `batch_size` rows
     async fn insert_batch_sized(&self, records: usize, batch_size: usize) -> Result<()>;
 
-    /// Select all records
+    /// Fetch every row; returns the number of rows fetched
     async fn select_all(&self) -> Result<usize>;
 
-    /// Select records by ID range
+    /// Fetch rows with `start <= value < end`; returns the number of rows fetched
     async fn select_range(&self, start: i32, end: i32) -> Result<usize>;
 
-    /// Update records
-    async fn update_batch(&self, count: usize) -> Result<()>;
+    /// Update rows with `id <= count`; returns the number of rows updated
+    async fn update_batch(&self, count: usize) -> Result<usize>;
 
-    /// Delete records
-    async fn delete_batch(&self, count: usize) -> Result<()>;
+    /// Delete rows with `id <= count`; returns the number of rows deleted
+    async fn delete_batch(&self, count: usize) -> Result<usize>;
 
     // Complex operations
     /// Insert users
@@ -45,13 +46,13 @@ pub trait Database {
     /// Insert orders
     async fn insert_orders(&self, orders: &[OrderRecord]) -> Result<()>;
 
-    /// Perform aggregation query
+    /// Per-category aggregation; returns the number of groups fetched
     async fn aggregate_query(&self) -> Result<usize>;
 
-    /// Perform join query
+    /// Three-table join; returns the number of rows fetched
     async fn join_query(&self) -> Result<usize>;
 
-    /// Perform complex analytics query
+    /// Per-user order analytics; returns the number of rows fetched
     async fn analytics_query(&self) -> Result<usize>;
 
     /// Get database name for reporting
