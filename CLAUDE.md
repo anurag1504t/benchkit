@@ -50,6 +50,10 @@ gh run watch
 gh run download --name benchmark-results --dir /path/outside/the/repo
 ```
 
+### Findings document
+
+`docs/findings.md` and the "What it found" section of the README quote figures from `docs/results/<commit>/`, the downloaded artifact of a Benchmark run. `scripts/findings.py` computes every figure from those files and writes both the Markdown and the HTML fragment used as the report's `--intro`. To refresh the findings, download a new run into `docs/results/<short commit>/`, rerun the script, read its printed ledger, and update the five README bullets by hand from that ledger. Never edit a figure in `docs/findings.md` directly, and check that the prose around each figure is still true: the script recomputes numbers, not conclusions.
+
 ## Safety: what a run does to the database
 
 Every table the tool touches is prefixed `benchkit_` (`benchkit_data`, `benchkit_users`, `benchkit_products`, `benchkit_orders`, and `benchkit_exp_*` for experiments). The suites drop them before a run, to clear leftovers from an interrupted one, and again afterwards whether or not the run succeeded. Keep the prefix on any new table.

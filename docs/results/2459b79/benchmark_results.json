@@ -1,0 +1,398 @@
+[
+  {
+    "suite": "basic",
+    "operation": "INSERT (batched)",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 60.232569,
+      "max": 391.978278,
+      "mean": 152.7907015,
+      "median": 77.536823,
+      "p95": 391.978278,
+      "p99": 391.978278,
+      "std_dev": 127.5165172062637
+    },
+    "throughput": 65449.00901577443
+  },
+  {
+    "suite": "basic",
+    "operation": "SELECT ALL",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 5.830056,
+      "max": 6.547707,
+      "mean": 6.136525499999999,
+      "median": 6.281804999999999,
+      "p95": 6.547707,
+      "p99": 6.547707,
+      "std_dev": 0.23110459108475104
+    },
+    "throughput": 1629586.644755245
+  },
+  {
+    "suite": "basic",
+    "operation": "SELECT RANGE",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 1.226516,
+      "max": 1.9818069999999999,
+      "mean": 1.618572,
+      "median": 1.6589070000000001,
+      "p95": 1.9818069999999999,
+      "p99": 1.9818069999999999,
+      "std_dev": 0.22628850783369442
+    },
+    "throughput": 617828.5550472887
+  },
+  {
+    "suite": "basic",
+    "operation": "UPDATE",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 50,
+    "statistics": {
+      "min": 0.8057230000000001,
+      "max": 35.431478000000006,
+      "mean": 4.5076305,
+      "median": 1.067076,
+      "p95": 35.431478000000006,
+      "p99": 35.431478000000006,
+      "std_dev": 10.31168240677085
+    },
+    "throughput": 11092.302263905614
+  },
+  {
+    "suite": "basic",
+    "operation": "DELETE",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 50,
+    "statistics": {
+      "min": 1.056727,
+      "max": 2.562678,
+      "mean": 1.2472336,
+      "median": 1.116,
+      "p95": 2.562678,
+      "p99": 2.562678,
+      "std_dev": 0.43912867290310253
+    },
+    "throughput": 40088.721150552716
+  },
+  {
+    "suite": "complex",
+    "operation": "INSERT Users",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 390.452588,
+      "max": 787.9118480000001,
+      "mean": 551.3150303,
+      "median": 551.338457,
+      "p95": 787.9118480000001,
+      "p99": 787.9118480000001,
+      "std_dev": 122.58207801365646
+    },
+    "throughput": 1813.8449798037368
+  },
+  {
+    "suite": "complex",
+    "operation": "INSERT Products",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 500,
+    "statistics": {
+      "min": 173.281121,
+      "max": 398.321188,
+      "mean": 230.22571550000004,
+      "median": 199.44437100000002,
+      "p95": 398.321188,
+      "p99": 398.321188,
+      "std_dev": 69.65244799453465
+    },
+    "throughput": 2171.781718276384
+  },
+  {
+    "suite": "complex",
+    "operation": "INSERT Orders",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 2000,
+    "statistics": {
+      "min": 876.698303,
+      "max": 1758.729242,
+      "mean": 1128.0656735999999,
+      "median": 1045.7760190000001,
+      "p95": 1758.729242,
+      "p99": 1758.729242,
+      "std_dev": 270.48685744179267
+    },
+    "throughput": 1772.9464221860355
+  },
+  {
+    "suite": "complex",
+    "operation": "AGGREGATE",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 6,
+    "statistics": {
+      "min": 0.317178,
+      "max": 1.731966,
+      "mean": 0.7458397999999999,
+      "median": 0.37509400000000004,
+      "p95": 1.731966,
+      "p99": 1.731966,
+      "std_dev": 0.5905604429964472
+    },
+    "throughput": 8044.622987402926
+  },
+  {
+    "suite": "complex",
+    "operation": "JOIN",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 1707,
+    "statistics": {
+      "min": 1.7778010000000002,
+      "max": 2.6314960000000003,
+      "mean": 2.0825816,
+      "median": 1.953043,
+      "p95": 2.6314960000000003,
+      "p99": 2.6314960000000003,
+      "std_dev": 0.3206880161528336
+    },
+    "throughput": 819655.7580264801
+  },
+  {
+    "suite": "complex",
+    "operation": "ANALYTICS",
+    "database": "PostgreSQL",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 867,
+    "statistics": {
+      "min": 2.2604420000000003,
+      "max": 3.282171,
+      "mean": 2.640156,
+      "median": 2.4718,
+      "p95": 3.282171,
+      "p99": 3.282171,
+      "std_dev": 0.4005950863445531
+    },
+    "throughput": 328389.68606400525
+  },
+  {
+    "suite": "basic",
+    "operation": "INSERT (batched)",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 9.744104,
+      "max": 13.404594000000001,
+      "mean": 11.1986441,
+      "median": 11.647062,
+      "p95": 13.404594000000001,
+      "p99": 13.404594000000001,
+      "std_dev": 1.1734047149209392
+    },
+    "throughput": 892965.2474624139
+  },
+  {
+    "suite": "basic",
+    "operation": "SELECT ALL",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 28.21155,
+      "max": 29.675107999999998,
+      "mean": 29.0534875,
+      "median": 29.305487000000003,
+      "p95": 29.675107999999998,
+      "p99": 29.675107999999998,
+      "std_dev": 0.40553143881633896
+    },
+    "throughput": 344192.7582704142
+  },
+  {
+    "suite": "basic",
+    "operation": "SELECT RANGE",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 3.189675,
+      "max": 3.4064210000000004,
+      "mean": 3.3100998000000006,
+      "median": 3.32616,
+      "p95": 3.4064210000000004,
+      "p99": 3.4064210000000004,
+      "std_dev": 0.08012635136183355
+    },
+    "throughput": 302105.6948192317
+  },
+  {
+    "suite": "basic",
+    "operation": "UPDATE",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 50,
+    "statistics": {
+      "min": 0.06713100000000001,
+      "max": 0.09991499999999999,
+      "mean": 0.08572860000000002,
+      "median": 0.087563,
+      "p95": 0.09991499999999999,
+      "p99": 0.09991499999999999,
+      "std_dev": 0.009487123127692608
+    },
+    "throughput": 583235.9329325334
+  },
+  {
+    "suite": "basic",
+    "operation": "DELETE",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 50,
+    "statistics": {
+      "min": 0.09288,
+      "max": 0.12008,
+      "mean": 0.1051413,
+      "median": 0.104558,
+      "p95": 0.12008,
+      "p99": 0.12008,
+      "std_dev": 0.008223029041052939
+    },
+    "throughput": 475550.52106070594
+  },
+  {
+    "suite": "complex",
+    "operation": "INSERT Users",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 70.40108000000001,
+      "max": 80.193238,
+      "mean": 75.04451859999999,
+      "median": 74.61369599999999,
+      "p95": 80.193238,
+      "p99": 80.193238,
+      "std_dev": 2.890366991289069
+    },
+    "throughput": 13325.423610619313
+  },
+  {
+    "suite": "complex",
+    "operation": "INSERT Products",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 500,
+    "statistics": {
+      "min": 35.312467,
+      "max": 41.003555999999996,
+      "mean": 37.2736869,
+      "median": 37.111940000000004,
+      "p95": 41.003555999999996,
+      "p99": 41.003555999999996,
+      "std_dev": 1.4685643046143695
+    },
+    "throughput": 13414.288780753803
+  },
+  {
+    "suite": "complex",
+    "operation": "INSERT Orders",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 2000,
+    "statistics": {
+      "min": 141.637379,
+      "max": 163.213234,
+      "mean": 154.1477994,
+      "median": 154.677187,
+      "p95": 163.213234,
+      "p99": 163.213234,
+      "std_dev": 5.887464591908254
+    },
+    "throughput": 12974.560829183007
+  },
+  {
+    "suite": "complex",
+    "operation": "AGGREGATE",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 6,
+    "statistics": {
+      "min": 0.20161300000000001,
+      "max": 0.26179399999999997,
+      "mean": 0.22820910000000003,
+      "median": 0.22748700000000002,
+      "p95": 0.26179399999999997,
+      "p99": 0.26179399999999997,
+      "std_dev": 0.015364091658474304
+    },
+    "throughput": 26291.677238111886
+  },
+  {
+    "suite": "complex",
+    "operation": "JOIN",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 1707,
+    "statistics": {
+      "min": 5.811447,
+      "max": 6.696769,
+      "mean": 6.1874938,
+      "median": 6.1452089999999995,
+      "p95": 6.696769,
+      "p99": 6.696769,
+      "std_dev": 0.29651654439838593
+    },
+    "throughput": 275879.0643151836
+  },
+  {
+    "suite": "complex",
+    "operation": "ANALYTICS",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 867,
+    "statistics": {
+      "min": 4.482876999999999,
+      "max": 4.721717,
+      "mean": 4.629541,
+      "median": 4.689217,
+      "p95": 4.721717,
+      "p99": 4.721717,
+      "std_dev": 0.08884372963918173
+    },
+    "throughput": 187275.58520380314
+  }
+]

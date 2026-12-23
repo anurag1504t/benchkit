@@ -4,6 +4,16 @@ A small Rust CLI that runs the same set of timed operations against PostgreSQL a
 
 It is a learning project, not a rigorous benchmark. Read [What the benchmarks measure](#what-the-benchmarks-measure) before drawing conclusions from the numbers.
 
+## What it found
+
+From one run on a 4-core GitHub Actions runner, medians of 10 timed runs. The full write-up, with caveats, is in [docs/findings.md](docs/findings.md); the raw results are in [docs/results](docs/results).
+
+- **How you write matters more than which database you use.** Loading 10,000 rows into PostgreSQL took 4.36 s one statement at a time and 15.8 ms with `COPY`. On-disk SQLite went from 2.27 s to 8.97 ms with 1,000-row statements.
+- **Most of a small PostgreSQL statement is the round trip.** A primary-key lookup cost 310 µs and a durable single-row commit 487 µs. An in-process SQLite commit in WAL mode cost 101 to 283 µs depending on the sync setting.
+- **An index is worth two orders of magnitude; the engine is not.** A 100-row range scan over a million rows took 48.6 ms (PostgreSQL) and 46.8 ms (SQLite) without an index, and 0.602 ms and 0.425 ms with one.
+- **PostgreSQL wins when a query returns many rows.** Fetching 10,000 rows took 6.28 ms against SQLite's 29.3 ms, and a three-table join 1.95 ms against 6.15 ms.
+- **SQLite writes do not scale with clients.** From 1 to 16 clients PostgreSQL write throughput rose 3.1x and SQLite's 1.2x. SQLite was still ahead at 16 clients on this machine, so this run does not show where they cross.
+
 ## Features
 
 - **Standard suites** on both databases: batched insert, full fetch, range fetch, update, delete, and an optional multi-table suite with join, aggregation and analytics queries

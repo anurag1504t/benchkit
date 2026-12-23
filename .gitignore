@@ -1,6 +1,7 @@
 /target
-benchmark_results.*
-experiment_results.*
+/benchmark_results.*
+/experiment_results.*
+/report.html
 /out
 *.db
 *.db-wal
