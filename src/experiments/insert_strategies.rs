@@ -135,7 +135,7 @@ macro_rules! common_strategies {
                 results.push(
                     BenchmarkResult::new(SUITE, &label, database, timing)
                         .with_param("strategy", "multi-row")
-                        .with_param("batch_size", batch),
+                        .on_axis("batch_size", batch, "multi-row"),
                 );
                 reset(pool).await?;
             }

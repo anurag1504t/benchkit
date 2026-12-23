@@ -48,4 +48,13 @@ impl BenchmarkResult {
         self.params.insert(key.to_string(), value.to_string());
         self
     }
+
+    /// Marks this result as one point of a series measured along a numeric
+    /// axis (table size, client count, batch size), so reports can draw the
+    /// series as a line. Sets `params[axis]`, plus `_axis` and `_series`.
+    pub fn on_axis(self, axis: &str, value: impl ToString, series: &str) -> Self {
+        self.with_param(axis, value)
+            .with_param("_axis", axis)
+            .with_param("_series", series)
+    }
 }
