@@ -1,18 +1,18 @@
+mod benchmark;
+mod config;
+mod data_generator;
 mod database;
 mod postgres;
-mod sqlite;
-mod benchmark;
 mod report;
-mod config;
+mod sqlite;
 mod statistics;
-mod data_generator;
 
 use anyhow::Result;
 use benchmark::BenchmarkRunner;
-use report::Reporter;
-use config::BenchmarkConfig;
-use std::collections::BTreeMap;
 use colored::*;
+use config::BenchmarkConfig;
+use report::Reporter;
+use std::collections::BTreeMap;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -61,10 +61,9 @@ async fn main() -> Result<()> {
     // Print comparisons if we have multiple databases
     if all_results.len() > 1 {
         // Simple comparison (for PostgreSQL vs SQLite)
-        if let (Some(pg_results), Some(sqlite_results)) = (
-            all_results.get("PostgreSQL"),
-            all_results.get("SQLite"),
-        ) {
+        if let (Some(pg_results), Some(sqlite_results)) =
+            (all_results.get("PostgreSQL"), all_results.get("SQLite"))
+        {
             Reporter::print_comparison(pg_results, sqlite_results);
         }
 
@@ -82,7 +81,10 @@ async fn main() -> Result<()> {
     // Export JSON
     let json = Reporter::export_json(&all_results_flat);
     if std::fs::write("benchmark_results.json", json).is_ok() {
-        println!("\n{} benchmark_results.json", "✓ Results exported to:".green());
+        println!(
+            "\n{} benchmark_results.json",
+            "✓ Results exported to:".green()
+        );
     }
 
     // Export CSV
@@ -91,7 +93,10 @@ async fn main() -> Result<()> {
         println!("{} benchmark_results.csv", "✓ Results exported to:".green());
     }
 
-    println!("\n{}", "Benchmark completed successfully!".bright_green().bold());
+    println!(
+        "\n{}",
+        "Benchmark completed successfully!".bright_green().bold()
+    );
 
     Ok(())
 }

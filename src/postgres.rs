@@ -1,9 +1,9 @@
-use async_trait::async_trait;
-use anyhow::Result;
-use sqlx::postgres::{PgPool, PgPoolOptions};
-use sqlx::QueryBuilder;
+use crate::data_generator::{OrderRecord, ProductRecord, UserRecord};
 use crate::database::{Database, MAX_ROWS_PER_INSERT};
-use crate::data_generator::{UserRecord, ProductRecord, OrderRecord};
+use anyhow::Result;
+use async_trait::async_trait;
+use sqlx::QueryBuilder;
+use sqlx::postgres::{PgPool, PgPoolOptions};
 
 pub struct PostgresDb {
     pool: PgPool,
@@ -30,7 +30,7 @@ impl Database for PostgresDb {
                 value INTEGER NOT NULL,
                 description TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )"
+            )",
         )
         .execute(&self.pool)
         .await?;
@@ -47,11 +47,10 @@ impl Database for PostgresDb {
     }
 
     async fn select_all(&self) -> Result<usize> {
-        let rows: Vec<(i32, String, i32, Option<String>)> = sqlx::query_as(
-            "SELECT id, name, value, description FROM benchmark_data"
-        )
-        .fetch_all(&self.pool)
-        .await?;
+        let rows: Vec<(i32, String, i32, Option<String>)> =
+            sqlx::query_as("SELECT id, name, value, description FROM benchmark_data")
+                .fetch_all(&self.pool)
+                .await?;
 
         Ok(rows.len())
     }
@@ -59,7 +58,7 @@ impl Database for PostgresDb {
     async fn select_range(&self, start: i32, end: i32) -> Result<usize> {
         let rows: Vec<(i32, String, i32, Option<String>)> = sqlx::query_as(
             "SELECT id, name, value, description FROM benchmark_data
-             WHERE value >= $1 AND value < $2"
+             WHERE value >= $1 AND value < $2",
         )
         .bind(start)
         .bind(end)
@@ -74,7 +73,7 @@ impl Database for PostgresDb {
         let result = sqlx::query(
             "UPDATE benchmark_data
              SET description = 'Updated: ' || name
-             WHERE id <= $1"
+             WHERE id <= $1",
         )
         .bind(count as i64)
         .execute(&self.pool)
@@ -84,12 +83,10 @@ impl Database for PostgresDb {
     }
 
     async fn delete_batch(&self, count: usize) -> Result<usize> {
-        let result = sqlx::query(
-            "DELETE FROM benchmark_data WHERE id <= $1"
-        )
-        .bind(count as i64)
-        .execute(&self.pool)
-        .await?;
+        let result = sqlx::query("DELETE FROM benchmark_data WHERE id <= $1")
+            .bind(count as i64)
+            .execute(&self.pool)
+            .await?;
 
         Ok(result.rows_affected() as usize)
     }
@@ -104,7 +101,7 @@ impl Database for PostgresDb {
                 age INTEGER NOT NULL,
                 score INTEGER NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )"
+            )",
         )
         .execute(&self.pool)
         .await?;
@@ -119,7 +116,7 @@ impl Database for PostgresDb {
                 category VARCHAR(100) NOT NULL,
                 stock INTEGER NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )"
+            )",
         )
         .execute(&self.pool)
         .await?;
@@ -135,7 +132,7 @@ impl Database for PostgresDb {
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (user_id) REFERENCES users(id),
                 FOREIGN KEY (product_id) REFERENCES products(id)
-            )"
+            )",
         )
         .execute(&self.pool)
         .await?;
@@ -165,7 +162,7 @@ impl Database for PostgresDb {
 
             // One multi-row INSERT per batch
             let mut builder = QueryBuilder::<sqlx::Postgres>::new(
-                "INSERT INTO benchmark_data (name, value, description) "
+                "INSERT INTO benchmark_data (name, value, description) ",
             );
             builder.push_values(chunk_start..chunk_end, |mut row, i| {
                 row.push_bind(format!("Record {}", i))
@@ -182,7 +179,7 @@ impl Database for PostgresDb {
         for user in users {
             sqlx::query(
                 "INSERT INTO users (name, email, age, score)
-                 VALUES ($1, $2, $3, $4)"
+                 VALUES ($1, $2, $3, $4)",
             )
             .bind(&user.name)
             .bind(&user.email)
@@ -199,7 +196,7 @@ impl Database for PostgresDb {
         for product in products {
             sqlx::query(
                 "INSERT INTO products (name, description, price, category, stock)
-                 VALUES ($1, $2, $3, $4, $5)"
+                 VALUES ($1, $2, $3, $4, $5)",
             )
             .bind(&product.name)
             .bind(&product.description)
@@ -217,7 +214,7 @@ impl Database for PostgresDb {
         for order in orders {
             sqlx::query(
                 "INSERT INTO orders (user_id, product_id, quantity, total_price)
-                 VALUES ($1, $2, $3, $4)"
+                 VALUES ($1, $2, $3, $4)",
             )
             .bind(order.user_id)
             .bind(order.product_id)
@@ -235,7 +232,7 @@ impl Database for PostgresDb {
             "SELECT category, COUNT(*), SUM(price)
              FROM products
              WHERE price > 100
-             GROUP BY category"
+             GROUP BY category",
         )
         .fetch_all(&self.pool)
         .await?;
@@ -249,7 +246,7 @@ impl Database for PostgresDb {
              FROM orders o
              INNER JOIN users u ON o.user_id = u.id
              INNER JOIN products p ON o.product_id = p.id
-             WHERE u.age > 25 AND p.price > 50"
+             WHERE u.age > 25 AND p.price > 50",
         )
         .fetch_all(&self.pool)
         .await?;
@@ -269,7 +266,7 @@ impl Database for PostgresDb {
              LEFT JOIN orders o ON u.id = o.user_id
              LEFT JOIN products p ON o.product_id = p.id
              GROUP BY u.id, u.name
-             HAVING COUNT(o.id) > 0"
+             HAVING COUNT(o.id) > 0",
         )
         .fetch_all(&self.pool)
         .await?;

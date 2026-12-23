@@ -1,5 +1,5 @@
-use std::time::Duration;
 use serde::{Deserialize, Serialize};
+use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Statistics {
@@ -27,10 +27,7 @@ impl Statistics {
         }
 
         // Convert to milliseconds
-        let mut values: Vec<f64> = durations
-            .iter()
-            .map(|d| d.as_secs_f64() * 1000.0)
-            .collect();
+        let mut values: Vec<f64> = durations.iter().map(|d| d.as_secs_f64() * 1000.0).collect();
 
         values.sort_by(|a, b| a.partial_cmp(b).unwrap());
 
@@ -42,12 +39,14 @@ impl Statistics {
         let p99 = percentile(&values, 99.0);
 
         // Calculate standard deviation
-        let variance = values.iter()
+        let variance = values
+            .iter()
             .map(|v| {
                 let diff = mean - v;
                 diff * diff
             })
-            .sum::<f64>() / values.len() as f64;
+            .sum::<f64>()
+            / values.len() as f64;
         let std_dev = variance.sqrt();
 
         Self {

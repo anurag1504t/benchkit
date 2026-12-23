@@ -1,5 +1,5 @@
-use std::env;
 use serde::{Deserialize, Serialize};
+use std::env;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BenchmarkConfig {
@@ -77,7 +77,12 @@ pub fn redact_url(url: &str) -> String {
         return url.to_string();
     };
 
-    format!("{}{}:****{}", &url[..scheme_end + 3], &rest[..colon], &rest[at..])
+    format!(
+        "{}{}:****{}",
+        &url[..scheme_end + 3],
+        &rest[..colon],
+        &rest[at..]
+    )
 }
 
 impl BenchmarkConfig {
@@ -147,9 +152,18 @@ mod tests {
 
     #[test]
     fn redact_url_leaves_urls_without_password() {
-        assert_eq!(redact_url("postgres://user@localhost/benchmark"), "postgres://user@localhost/benchmark");
-        assert_eq!(redact_url("postgres://localhost:5432/benchmark"), "postgres://localhost:5432/benchmark");
+        assert_eq!(
+            redact_url("postgres://user@localhost/benchmark"),
+            "postgres://user@localhost/benchmark"
+        );
+        assert_eq!(
+            redact_url("postgres://localhost:5432/benchmark"),
+            "postgres://localhost:5432/benchmark"
+        );
         assert_eq!(redact_url("sqlite::memory:"), "sqlite::memory:");
-        assert_eq!(redact_url("sqlite:./benchmark.db?mode=rwc"), "sqlite:./benchmark.db?mode=rwc");
+        assert_eq!(
+            redact_url("sqlite:./benchmark.db?mode=rwc"),
+            "sqlite:./benchmark.db?mode=rwc"
+        );
     }
 }

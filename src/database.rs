@@ -1,6 +1,6 @@
-use async_trait::async_trait;
+use crate::data_generator::{OrderRecord, ProductRecord, UserRecord};
 use anyhow::Result;
-use crate::data_generator::{UserRecord, ProductRecord, OrderRecord};
+use async_trait::async_trait;
 
 /// Upper bound on rows per multi-row INSERT. Three bound columns per row keeps
 /// this under SQLite's 32,766 and PostgreSQL's 65,535 bind parameter limits.

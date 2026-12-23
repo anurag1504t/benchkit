@@ -1,10 +1,10 @@
-use std::time::{Duration, Instant};
+use crate::config::BenchmarkConfig;
+use crate::data_generator::{DataGenerator, ProductRecord, UserRecord};
+use crate::database::Database;
+use crate::statistics::Statistics;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
-use crate::database::Database;
-use crate::config::BenchmarkConfig;
-use crate::statistics::Statistics;
-use crate::data_generator::{DataGenerator, UserRecord, ProductRecord};
+use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BenchmarkResult {
@@ -18,12 +18,7 @@ pub struct BenchmarkResult {
 }
 
 impl BenchmarkResult {
-    pub fn new(
-        operation: &str,
-        database: &str,
-        durations: Vec<Duration>,
-        records: usize,
-    ) -> Self {
+    pub fn new(operation: &str, database: &str, durations: Vec<Duration>, records: usize) -> Self {
         let iterations = durations.len();
         let stats = Statistics::from_durations(durations);
         let throughput = if stats.mean > 0.0 {
@@ -100,7 +95,8 @@ impl BenchmarkRunner {
         db.teardown().await?;
         db.setup().await?;
         if refill {
-            db.insert_batch_sized(self.config.insert_count, self.config.insert_batch_size).await?;
+            db.insert_batch_sized(self.config.insert_count, self.config.insert_batch_size)
+                .await?;
         }
         Ok(())
     }
@@ -116,7 +112,8 @@ impl BenchmarkRunner {
         for i in 0..iterations {
             print!("  Iteration {}/{}...", i + 1, iterations);
             let start = Instant::now();
-            db.insert_batch_sized(self.config.insert_count, self.config.insert_batch_size).await?;
+            db.insert_batch_sized(self.config.insert_count, self.config.insert_batch_size)
+                .await?;
             durations.push(start.elapsed());
             println!(" {:.2}ms", ms(durations.last().unwrap()));
 
@@ -132,7 +129,10 @@ impl BenchmarkRunner {
         ));
 
         // Select all benchmark
-        println!("Running SELECT ALL benchmark ({} iterations)...", iterations);
+        println!(
+            "Running SELECT ALL benchmark ({} iterations)...",
+            iterations
+        );
         let mut durations = Vec::new();
         let mut rows = 0;
         for i in 0..iterations {
@@ -142,20 +142,35 @@ impl BenchmarkRunner {
             durations.push(start.elapsed());
             println!(" {:.2}ms (rows: {})", ms(durations.last().unwrap()), rows);
         }
-        results.push(BenchmarkResult::new("SELECT ALL", db.name(), durations, rows));
+        results.push(BenchmarkResult::new(
+            "SELECT ALL",
+            db.name(),
+            durations,
+            rows,
+        ));
 
         // Select range benchmark
-        println!("Running SELECT RANGE benchmark ({} iterations)...", iterations);
+        println!(
+            "Running SELECT RANGE benchmark ({} iterations)...",
+            iterations
+        );
         let mut durations = Vec::new();
         let mut rows = 0;
         for i in 0..iterations {
             print!("  Iteration {}/{}...", i + 1, iterations);
             let start = Instant::now();
-            rows = db.select_range(0, self.config.select_range_size as i32).await?;
+            rows = db
+                .select_range(0, self.config.select_range_size as i32)
+                .await?;
             durations.push(start.elapsed());
             println!(" {:.2}ms (rows: {})", ms(durations.last().unwrap()), rows);
         }
-        results.push(BenchmarkResult::new("SELECT RANGE", db.name(), durations, rows));
+        results.push(BenchmarkResult::new(
+            "SELECT RANGE",
+            db.name(),
+            durations,
+            rows,
+        ));
 
         // Update benchmark: the statement is idempotent, so every iteration
         // touches the same rows and does the same work
@@ -282,7 +297,8 @@ impl BenchmarkRunner {
             println!(" {:.2}ms", ms(durations.last().unwrap()));
 
             if i < last {
-                self.reset_complex(db, Some(&users), Some(&products)).await?;
+                self.reset_complex(db, Some(&users), Some(&products))
+                    .await?;
             }
         }
         results.push(BenchmarkResult::new(
@@ -303,7 +319,12 @@ impl BenchmarkRunner {
             durations.push(start.elapsed());
             println!(" {:.2}ms (rows: {})", ms(durations.last().unwrap()), rows);
         }
-        results.push(BenchmarkResult::new("AGGREGATE", db.name(), durations, rows));
+        results.push(BenchmarkResult::new(
+            "AGGREGATE",
+            db.name(),
+            durations,
+            rows,
+        ));
 
         // Join query
         println!("Running JOIN query ({} iterations)...", iterations);
@@ -329,7 +350,12 @@ impl BenchmarkRunner {
             durations.push(start.elapsed());
             println!(" {:.2}ms (rows: {})", ms(durations.last().unwrap()), rows);
         }
-        results.push(BenchmarkResult::new("ANALYTICS", db.name(), durations, rows));
+        results.push(BenchmarkResult::new(
+            "ANALYTICS",
+            db.name(),
+            durations,
+            rows,
+        ));
 
         Ok(results)
     }

@@ -1,10 +1,10 @@
-use fake::{Fake, Faker};
-use fake::faker::name::en::Name;
-use fake::faker::internet::en::SafeEmail;
 use fake::faker::company::en::CompanyName;
+use fake::faker::internet::en::SafeEmail;
 use fake::faker::lorem::en::Sentence;
-use rand::{Rng, SeedableRng};
+use fake::faker::name::en::Name;
+use fake::{Fake, Faker};
 use rand::rngs::StdRng;
+use rand::{Rng, SeedableRng};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -98,7 +98,14 @@ impl DataGenerator {
         }
     }
 
-    pub fn generate_orders(&mut self, count: usize, user_count: i32, product_count: i32) -> Vec<OrderRecord> {
-        (0..count).map(|_| self.generate_order(user_count, product_count)).collect()
+    pub fn generate_orders(
+        &mut self,
+        count: usize,
+        user_count: i32,
+        product_count: i32,
+    ) -> Vec<OrderRecord> {
+        (0..count)
+            .map(|_| self.generate_order(user_count, product_count))
+            .collect()
     }
 }

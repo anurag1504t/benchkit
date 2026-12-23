@@ -1,5 +1,5 @@
-use colored::*;
 use crate::benchmark::BenchmarkResult;
+use colored::*;
 
 pub struct Reporter;
 
@@ -14,7 +14,11 @@ impl Reporter {
         println!("{}", "=".repeat(140).bright_blue());
 
         let db_name = &results[0].database;
-        println!("\n{}: {} iterations per operation\n", "Database".bold(), db_name.yellow());
+        println!(
+            "\n{}: {} iterations per operation\n",
+            "Database".bold(),
+            db_name.yellow()
+        );
 
         println!(
             "{:<20} {:<10} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12}",
@@ -62,9 +66,15 @@ impl Reporter {
         println!("{}", "=".repeat(140).bright_blue());
     }
 
-    pub fn print_comparison(postgres_results: &[BenchmarkResult], sqlite_results: &[BenchmarkResult]) {
+    pub fn print_comparison(
+        postgres_results: &[BenchmarkResult],
+        sqlite_results: &[BenchmarkResult],
+    ) {
         println!("\n{}", "=".repeat(120).bright_magenta());
-        println!("{}", "PERFORMANCE COMPARISON (Mean Times)".bright_green().bold());
+        println!(
+            "{}",
+            "PERFORMANCE COMPARISON (Mean Times)".bright_green().bold()
+        );
         println!("{}", "=".repeat(120).bright_magenta());
 
         println!(
@@ -110,9 +120,14 @@ impl Reporter {
         println!("{}", "=".repeat(120).bright_magenta());
     }
 
-    pub fn print_detailed_comparison(results_by_db: &std::collections::BTreeMap<String, Vec<BenchmarkResult>>) {
+    pub fn print_detailed_comparison(
+        results_by_db: &std::collections::BTreeMap<String, Vec<BenchmarkResult>>,
+    ) {
         println!("\n{}", "=".repeat(140).bright_magenta());
-        println!("{}", "DETAILED PERFORMANCE COMPARISON".bright_green().bold());
+        println!(
+            "{}",
+            "DETAILED PERFORMANCE COMPARISON".bright_green().bold()
+        );
         println!("{}", "=".repeat(140).bright_magenta());
 
         // Get all unique operations
@@ -165,7 +180,9 @@ impl Reporter {
     }
 
     pub fn export_csv(results: &[BenchmarkResult]) -> String {
-        let mut csv = String::from("Database,Operation,Iterations,Records,Mean_ms,Median_ms,Min_ms,Max_ms,P95_ms,P99_ms,StdDev_ms,Throughput_rec_per_sec\n");
+        let mut csv = String::from(
+            "Database,Operation,Iterations,Records,Mean_ms,Median_ms,Min_ms,Max_ms,P95_ms,P99_ms,StdDev_ms,Throughput_rec_per_sec\n",
+        );
 
         for result in results {
             csv.push_str(&format!(
