@@ -1,194 +1,170 @@
-use crate::benchmark::BenchmarkResult;
+use crate::result::BenchmarkResult;
+use anyhow::{Context, Result};
 use colored::*;
+use std::path::Path;
 
 pub struct Reporter;
 
+/// Values in the order they first appear, without duplicates.
+fn distinct<'a>(values: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
+    let mut seen = Vec::new();
+    for value in values {
+        if !seen.contains(&value) {
+            seen.push(value);
+        }
+    }
+    seen
+}
+
+fn csv_field(value: &str) -> String {
+    if value.contains([',', '"', '\n']) {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value.to_string()
+    }
+}
+
 impl Reporter {
+    /// Prints one table per database with the full statistics, then the
+    /// throughput of each operation.
     pub fn print_results(results: &[BenchmarkResult]) {
-        if results.is_empty() {
-            return;
-        }
+        for database in distinct(results.iter().map(|r| r.database.as_str())) {
+            let rows: Vec<_> = results.iter().filter(|r| r.database == database).collect();
 
-        println!("\n{}", "=".repeat(140).bright_blue());
-        println!("{}", "BENCHMARK RESULTS".bright_green().bold());
-        println!("{}", "=".repeat(140).bright_blue());
-
-        let db_name = &results[0].database;
-        println!(
-            "\n{}: {} iterations per operation\n",
-            "Database".bold(),
-            db_name.yellow()
-        );
-
-        println!(
-            "{:<20} {:<10} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12}",
-            "Operation".bold(),
-            "Records".bold(),
-            "Mean (ms)".bold(),
-            "Median (ms)".bold(),
-            "Min (ms)".bold(),
-            "Max (ms)".bold(),
-            "P95 (ms)".bold(),
-            "P99 (ms)".bold(),
-            "StdDev (ms)".bold()
-        );
-        println!("{}", "-".repeat(140));
-
-        for result in results {
+            println!("\n{}", "=".repeat(150).bright_blue());
             println!(
-                "{:<20} {:<10} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2}",
-                result.operation.cyan(),
-                result.records_processed,
-                result.statistics.mean,
-                result.statistics.median,
-                result.statistics.min,
-                result.statistics.max,
-                result.statistics.p95,
-                result.statistics.p99,
-                result.statistics.std_dev,
+                "{} {}",
+                "BENCHMARK RESULTS:".bright_green().bold(),
+                database.yellow()
             );
-        }
-
-        println!("{}", "=".repeat(140).bright_blue());
-        println!("\n{}", "THROUGHPUT (records/second)".bright_green().bold());
-        println!("{}", "-".repeat(140));
-
-        for result in results {
-            if result.throughput > 0.0 {
-                println!(
-                    "{:<20} {:<20.2} records/sec",
-                    result.operation.cyan(),
-                    result.throughput
-                );
-            }
-        }
-
-        println!("{}", "=".repeat(140).bright_blue());
-    }
-
-    pub fn print_comparison(
-        postgres_results: &[BenchmarkResult],
-        sqlite_results: &[BenchmarkResult],
-    ) {
-        println!("\n{}", "=".repeat(120).bright_magenta());
-        println!(
-            "{}",
-            "PERFORMANCE COMPARISON (Mean Times)".bright_green().bold()
-        );
-        println!("{}", "=".repeat(120).bright_magenta());
-
-        println!(
-            "\n{:<20} {:<15} {:<15} {:<15} {:<30}",
-            "Operation".bold(),
-            "PostgreSQL".bold(),
-            "SQLite".bold(),
-            "Difference".bold(),
-            "Winner".bold()
-        );
-        println!("{}", "-".repeat(120));
-
-        for pg_result in postgres_results {
-            // Pair results by operation name, not by position
-            let Some(sqlite_result) = sqlite_results
-                .iter()
-                .find(|r| r.operation == pg_result.operation)
-            else {
-                continue;
-            };
-
-            let pg_mean = pg_result.statistics.mean;
-            let sqlite_mean = sqlite_result.statistics.mean;
-
-            let (faster, speedup) = if pg_mean < sqlite_mean {
-                ("PostgreSQL".green(), sqlite_mean / pg_mean)
-            } else {
-                ("SQLite".green(), pg_mean / sqlite_mean)
-            };
-
-            let diff = (pg_mean - sqlite_mean).abs() / pg_mean.min(sqlite_mean) * 100.0;
+            println!("{}", "=".repeat(150).bright_blue());
 
             println!(
-                "{:<20} {:<15.2} {:<15.2} {:<15} {:<30}",
-                pg_result.operation.cyan(),
-                pg_mean,
-                sqlite_mean,
-                format!("{:.1}%", diff),
-                format!("{} ({:.2}x faster)", faster, speedup)
-            );
-        }
-
-        println!("{}", "=".repeat(120).bright_magenta());
-    }
-
-    pub fn print_detailed_comparison(
-        results_by_db: &std::collections::BTreeMap<String, Vec<BenchmarkResult>>,
-    ) {
-        println!("\n{}", "=".repeat(140).bright_magenta());
-        println!(
-            "{}",
-            "DETAILED PERFORMANCE COMPARISON".bright_green().bold()
-        );
-        println!("{}", "=".repeat(140).bright_magenta());
-
-        // Get all unique operations
-        let mut operations = std::collections::HashSet::new();
-        for results in results_by_db.values() {
-            for result in results {
-                operations.insert(result.operation.clone());
-            }
-        }
-
-        let mut operations: Vec<_> = operations.into_iter().collect();
-        operations.sort();
-
-        for operation in &operations {
-            println!("\n{}", format!("Operation: {}", operation).yellow().bold());
-            println!("{}", "-".repeat(140));
-
-            println!(
-                "{:<15} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12}",
-                "Database".bold(),
+                "{:<30} {:<10} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12} {:<14}",
+                "Operation".bold(),
+                "Records".bold(),
                 "Mean (ms)".bold(),
                 "Median (ms)".bold(),
                 "Min (ms)".bold(),
                 "Max (ms)".bold(),
                 "P95 (ms)".bold(),
-                "P99 (ms)".bold()
+                "P99 (ms)".bold(),
+                "StdDev (ms)".bold(),
+                "Records/sec".bold()
             );
+            println!("{}", "-".repeat(150));
 
-            for (db_name, results) in results_by_db {
-                if let Some(result) = results.iter().find(|r| &r.operation == operation) {
-                    println!(
-                        "{:<15} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2}",
-                        db_name.yellow(),
-                        result.statistics.mean,
-                        result.statistics.median,
-                        result.statistics.min,
-                        result.statistics.max,
-                        result.statistics.p95,
-                        result.statistics.p99,
-                    );
+            for result in rows {
+                println!(
+                    "{:<30} {:<10} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<14.0}",
+                    result.operation.cyan(),
+                    result.records_processed,
+                    result.statistics.mean,
+                    result.statistics.median,
+                    result.statistics.min,
+                    result.statistics.max,
+                    result.statistics.p95,
+                    result.statistics.p99,
+                    result.statistics.std_dev,
+                    result.throughput,
+                );
+            }
+        }
+        println!("{}", "=".repeat(150).bright_blue());
+    }
+
+    /// Prints mean times side by side for every database that ran, pairing
+    /// results by suite and operation name. Does nothing with fewer than two
+    /// databases.
+    pub fn print_comparison(results: &[BenchmarkResult]) {
+        let databases = distinct(results.iter().map(|r| r.database.as_str()));
+        if databases.len() < 2 {
+            return;
+        }
+        let width = 32 + 18 * databases.len() + 36;
+
+        println!("\n{}", "=".repeat(width).bright_magenta());
+        println!(
+            "{}",
+            "PERFORMANCE COMPARISON (mean ms)".bright_green().bold()
+        );
+        println!("{}", "=".repeat(width).bright_magenta());
+
+        for suite in distinct(results.iter().map(|r| r.suite.as_str())) {
+            let in_suite: Vec<_> = results.iter().filter(|r| r.suite == suite).collect();
+
+            println!("\n{}", format!("Suite: {}", suite).yellow().bold());
+            print!("{:<32}", "Operation".bold());
+            for database in &databases {
+                print!("{:<18}", database.bold());
+            }
+            println!("{}", "Fastest".bold());
+            println!("{}", "-".repeat(width));
+
+            for operation in distinct(in_suite.iter().map(|r| r.operation.as_str())) {
+                let means: Vec<Option<f64>> = databases
+                    .iter()
+                    .map(|database| {
+                        in_suite
+                            .iter()
+                            .find(|r| r.operation == operation && r.database == *database)
+                            .map(|r| r.statistics.mean)
+                    })
+                    .collect();
+
+                print!("{:<32}", operation.cyan());
+                for mean in &means {
+                    match mean {
+                        Some(mean) => print!("{:<18.3}", mean),
+                        None => print!("{:<18}", "-"),
+                    }
+                }
+
+                let mut ranked: Vec<(&str, f64)> = databases
+                    .iter()
+                    .zip(&means)
+                    .filter_map(|(database, mean)| mean.map(|mean| (*database, mean)))
+                    .collect();
+                ranked.sort_by(|a, b| a.1.total_cmp(&b.1));
+
+                match ranked.as_slice() {
+                    [best, next, ..] if best.1 > 0.0 => println!(
+                        "{} ({:.2}x faster than {})",
+                        best.0.green(),
+                        next.1 / best.1,
+                        next.0
+                    ),
+                    _ => println!("-"),
                 }
             }
         }
 
-        println!("\n{}", "=".repeat(140).bright_magenta());
+        println!("{}", "=".repeat(width).bright_magenta());
     }
 
     pub fn export_json(results: &[BenchmarkResult]) -> String {
-        serde_json::to_string_pretty(results).unwrap_or_else(|_| "{}".to_string())
+        serde_json::to_string_pretty(results).unwrap_or_else(|_| "[]".to_string())
     }
 
     pub fn export_csv(results: &[BenchmarkResult]) -> String {
         let mut csv = String::from(
-            "Database,Operation,Iterations,Records,Mean_ms,Median_ms,Min_ms,Max_ms,P95_ms,P99_ms,StdDev_ms,Throughput_rec_per_sec\n",
+            "Suite,Database,Operation,Params,Iterations,Records,Mean_ms,Median_ms,Min_ms,Max_ms,P95_ms,P99_ms,StdDev_ms,Throughput_rec_per_sec\n",
         );
 
         for result in results {
+            let params = result
+                .params
+                .iter()
+                .map(|(key, value)| format!("{}={}", key, value))
+                .collect::<Vec<_>>()
+                .join(";");
+
             csv.push_str(&format!(
-                "{},{},{},{},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2},{:.2}\n",
-                result.database,
-                result.operation,
+                "{},{},{},{},{},{},{:.3},{:.3},{:.3},{:.3},{:.3},{:.3},{:.3},{:.2}\n",
+                csv_field(&result.suite),
+                csv_field(&result.database),
+                csv_field(&result.operation),
+                csv_field(&params),
                 result.iterations,
                 result.records_processed,
                 result.statistics.mean,
@@ -203,5 +179,35 @@ impl Reporter {
         }
 
         csv
+    }
+
+    /// Writes `<stem>.json` and `<stem>.csv` into `dir`, creating it if needed.
+    pub fn write_exports(dir: &Path, stem: &str, results: &[BenchmarkResult]) -> Result<()> {
+        std::fs::create_dir_all(dir)
+            .with_context(|| format!("cannot create output directory {}", dir.display()))?;
+
+        for (extension, contents) in [
+            ("json", Self::export_json(results)),
+            ("csv", Self::export_csv(results)),
+        ] {
+            let path = dir.join(format!("{}.{}", stem, extension));
+            std::fs::write(&path, contents)
+                .with_context(|| format!("cannot write {}", path.display()))?;
+            println!("{} {}", "✓ Results exported to:".green(), path.display());
+        }
+
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn csv_fields_are_quoted_when_needed() {
+        assert_eq!(csv_field("plain"), "plain");
+        assert_eq!(csv_field("a,b"), "\"a,b\"");
+        assert_eq!(csv_field("say \"hi\""), "\"say \"\"hi\"\"\"");
     }
 }

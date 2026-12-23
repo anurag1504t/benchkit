@@ -1,0 +1,76 @@
+name: Benchmark
+
+# Runs the suites and every experiment on a GitHub runner, where nothing else
+# competes for the machine, and keeps the results as a downloadable artifact.
+#
+# Trigger it from the Actions tab, or push a branch named `bench/<anything>`.
+on:
+  push:
+    branches: ["bench/**"]
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: Timed runs per operation
+        default: "10"
+      insert_count:
+        description: Rows in the basic table
+        default: "10000"
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: benchmark
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      POSTGRES_URL: postgres://postgres:postgres@localhost:5432/benchmark
+      ITERATIONS: ${{ inputs.iterations || '10' }}
+      INSERT_COUNT: ${{ inputs.insert_count || '10000' }}
+      OUTPUT_DIR: results
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Describe the machine
+        run: |
+          mkdir -p results
+          {
+            echo "runner: $RUNNER_OS $RUNNER_ARCH"
+            echo "cpu: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)"
+            echo "cores: $(nproc)"
+            echo "memory: $(free -h | awk '/Mem:/ {print $2}')"
+            echo "commit: $GITHUB_SHA"
+            echo "iterations: $ITERATIONS"
+            echo "insert_count: $INSERT_COUNT"
+          } | tee results/machine.txt
+
+      - name: Standard suites
+        run: ./target/release/benchkit --complex
+
+      - name: Experiments
+        run: ./target/release/benchkit experiment --all
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: results/

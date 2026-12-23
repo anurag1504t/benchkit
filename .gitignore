@@ -1,5 +1,11 @@
 /target
 benchmark_results.*
+experiment_results.*
+/out
 *.db
+*.db-wal
+*.db-shm
 .env
 .DS_Store
+.worktrees/
+.claude/worktrees/
