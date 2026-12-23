@@ -1,13 +1,16 @@
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use benchkit::benchmark::BenchmarkRunner;
 use benchkit::config::{BenchmarkConfig, Cli, Command};
 use benchkit::database::Database;
 use benchkit::experiments::{self, Ctx};
+use benchkit::html_report::{self, ReportOptions};
 use benchkit::postgres::PostgresDb;
 use benchkit::report::Reporter;
+use benchkit::result::BenchmarkResult;
 use benchkit::sqlite::SqliteDb;
 use clap::Parser;
 use colored::*;
+use std::path::PathBuf;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -22,6 +25,13 @@ async fn main() -> Result<()> {
             Ok(())
         }
         Command::Experiment { names, all } => run_experiments(cli.config, names, all).await,
+        Command::Report {
+            files,
+            out,
+            title,
+            intro,
+            machine,
+        } => write_report(&cli.config, files, out, title, intro, machine),
     }
 }
 
@@ -125,5 +135,56 @@ async fn run_experiments(config: BenchmarkConfig, names: Vec<String>, all: bool)
 
     println!();
     Reporter::write_exports(&config.output_dir, "experiment_results", &results)?;
+    Ok(())
+}
+
+fn write_report(
+    config: &BenchmarkConfig,
+    mut files: Vec<PathBuf>,
+    out: PathBuf,
+    title: String,
+    intro: Option<PathBuf>,
+    machine: Option<PathBuf>,
+) -> Result<()> {
+    if files.is_empty() {
+        files = ["benchmark_results.json", "experiment_results.json"]
+            .iter()
+            .map(|name| config.output_dir.join(name))
+            .filter(|path| path.exists())
+            .collect();
+    }
+    if files.is_empty() {
+        bail!(
+            "no result files in {}; run the suites or an experiment first, or name the files",
+            config.output_dir.display()
+        );
+    }
+
+    let read = |path: &PathBuf| {
+        std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))
+    };
+
+    let mut results: Vec<BenchmarkResult> = Vec::new();
+    for file in &files {
+        let parsed: Vec<BenchmarkResult> = serde_json::from_str(&read(file)?)
+            .with_context(|| format!("{} is not a benchkit result file", file.display()))?;
+        results.extend(parsed);
+    }
+
+    let options = ReportOptions {
+        title,
+        intro_html: intro.as_ref().map(read).transpose()?,
+        machine: machine.as_ref().map(read).transpose()?,
+    };
+    std::fs::write(&out, html_report::render(&results, &options))
+        .with_context(|| format!("cannot write {}", out.display()))?;
+
+    println!(
+        "{} {} ({} results from {} file(s))",
+        "✓ Report written to:".green(),
+        out.display(),
+        results.len(),
+        files.len()
+    );
     Ok(())
 }

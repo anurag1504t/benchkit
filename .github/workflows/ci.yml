@@ -52,3 +52,4 @@ jobs:
         run: |
           cargo run --release -- --complex --iterations 2 --output-dir out
           cargo run --release -- experiment --all --iterations 2 --output-dir out
+          cargo run --release -- report --output-dir out --out out/report.html

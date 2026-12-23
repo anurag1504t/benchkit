@@ -5,6 +5,7 @@ pub mod config;
 pub mod data_generator;
 pub mod database;
 pub mod experiments;
+pub mod html_report;
 pub mod measure;
 pub mod postgres;
 pub mod report;

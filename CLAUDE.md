@@ -67,6 +67,13 @@ Connection URLs are printed through `config::redact_url`, which masks the passwo
 - `experiments/`: see below.
 - `statistics.rs`: millisecond stats. Percentiles are nearest-rank and std dev is the population form, so at 5 iterations p95 and p99 both equal max.
 - `data_generator.rs`: seeded fake data, identical for every backend and every run (use `fake_with_rng(&mut self.rng)`, never plain `.fake()`).
+- `html_report.rs` + `report_template.html`: `benchkit report` embeds the results as JSON in the template (`include_str!`), and plain JavaScript in the template draws everything. A suite whose results all carry `_axis` and `_series` params (set by `BenchmarkResult::on_axis`) becomes small line charts, one panel per series; `_metric = throughput` charts records per second instead of time. Any other suite becomes a dot plot on a log axis. Colours are assigned per database name in order of first appearance, from an eight-slot palette validated for colour-blind separation; only the first three slots are safe together in these chart types, so keep the number of distinct database labels at three or fewer. To change the charts, edit the template and preview it without recompiling:
+
+  ```bash
+  cargo run -- report path/to/*.json --out /tmp/preview.html
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+    --window-size=1100,3000 --screenshot=/tmp/preview.png file:///tmp/preview.html
+  ```
 - `report.rs`: all output pairs results by `(suite, operation, database)` name, never by position, and works for any number of databases.
 
 The suites' SQLite pool uses `max_connections(1)` with idle timeout and max lifetime disabled, because each connection to `sqlite::memory:` is a separate empty database; a second or recycled connection would see no tables.
@@ -77,7 +84,7 @@ The suites' SQLite pool uses `max_connections(1)` with idle timeout and max life
 2. Register it in `experiments::all()` in `experiments/mod.rs`, and add a row to the Experiments table in the README.
 3. Open connections through `Ctx` (`postgres(max_connections)`, `sqlite_memory()`, `sqlite_file(name, journal_mode, synchronous, max_connections)`), not from URLs directly. `ctx.postgres` returns `None` when PostgreSQL is not configured: skip it, and still run the SQLite parts.
 4. Own your tables: prefix them `benchkit_exp_`, and drop them before returning.
-5. Time everything through `measure`, and give every result `suite = self.name()`, a readable `operation`, a `database` label that says which engine and storage it was (`"SQLite (file)"`), and `params` for the variant.
+5. Time everything through `measure`, and give every result `suite = self.name()`, a readable `operation`, a `database` label from the fixed set `"PostgreSQL"`, `"SQLite (memory)"`, `"SQLite (file)"`, and `params` for the variant.
 
 When the same strategy runs on both drivers, write it once in a `macro_rules!` taking the sqlx driver type and the driver-specific SQL as literals (see `common_strategies!`); generic functions over `sqlx::Database` need unreadable bounds. `QueryBuilder` emits the right placeholders for either driver.
 

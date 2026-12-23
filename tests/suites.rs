@@ -60,7 +60,7 @@ async fn sqlite_suites_process_the_expected_rows() {
         ]
     );
     assert!(results.iter().all(|r| r.iterations == config.iterations));
-    assert!(results.iter().all(|r| r.database == "SQLite"));
+    assert!(results.iter().all(|r| r.database == "SQLite (memory)"));
 
     let records = records(&results);
     assert_eq!(records["INSERT (batched)"], 200);
@@ -88,9 +88,10 @@ async fn sqlite_file_database_is_created() {
     let db = SqliteDb::new(&format!("sqlite:{}", path.display()))
         .await
         .unwrap();
-    BenchmarkRunner::new(config).run_all(&db).await.unwrap();
+    let results = BenchmarkRunner::new(config).run_all(&db).await.unwrap();
 
     assert!(path.exists());
+    assert!(results.iter().all(|r| r.database == "SQLite (file)"));
 }
 
 /// Both databases must be given the same data and return the same rows.

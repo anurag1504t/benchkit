@@ -101,6 +101,7 @@ macro_rules! concurrency {
                     results.push(
                         BenchmarkResult::new(SUITE, &label, database, timing)
                             .with_param("mix", mix)
+                            .with_param("_metric", "throughput")
                             .on_axis("clients", clients, mix),
                     );
                 }
