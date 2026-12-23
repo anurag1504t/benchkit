@@ -32,6 +32,23 @@ pub enum Command {
     },
     /// List the available experiments
     List,
+    /// Turn result files into a self-contained HTML report with charts
+    Report {
+        /// JSON result files; defaults to the ones in the output directory
+        files: Vec<PathBuf>,
+        /// Where to write the report
+        #[arg(long, default_value = "report.html")]
+        out: PathBuf,
+        /// Report title
+        #[arg(long, default_value = "benchkit results")]
+        title: String,
+        /// File with an HTML fragment to place above the charts
+        #[arg(long)]
+        intro: Option<PathBuf>,
+        /// Text file describing the machine the results came from
+        #[arg(long)]
+        machine: Option<PathBuf>,
+    },
 }
 
 fn positive(value: &str) -> Result<usize, String> {

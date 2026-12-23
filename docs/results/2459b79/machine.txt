@@ -1,0 +1,7 @@
+runner: Linux X64
+cpu: AMD EPYC 9V74 80-Core Processor
+cores: 4
+memory: 15Gi
+commit: 2459b79484928cdf72018a2b20d6dfa67a5e88a5
+iterations: 10
+insert_count: 10000

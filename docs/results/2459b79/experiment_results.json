@@ -1,0 +1,2121 @@
+[
+  {
+    "suite": "insert-strategies",
+    "operation": "row per statement",
+    "database": "PostgreSQL",
+    "params": {
+      "strategy": "row-autocommit"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 4117.349521,
+      "max": 6906.434808,
+      "mean": 4816.9448907999995,
+      "median": 4357.686136,
+      "p95": 6906.434808,
+      "p99": 6906.434808,
+      "std_dev": 936.5305552208636
+    },
+    "throughput": 2076.004651641177
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "rows in one transaction",
+    "database": "PostgreSQL",
+    "params": {
+      "strategy": "row-transaction"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 943.24573,
+      "max": 981.5917549999999,
+      "mean": 959.3513998000001,
+      "median": 956.661877,
+      "p95": 981.5917549999999,
+      "p99": 981.5917549999999,
+      "std_dev": 12.86288289974131
+    },
+    "throughput": 10423.709187357981
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "multi-row x10",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "batch_size",
+      "_series": "multi-row",
+      "batch_size": "10",
+      "strategy": "multi-row"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 423.682518,
+      "max": 830.123513,
+      "mean": 595.3350736,
+      "median": 616.654148,
+      "p95": 830.123513,
+      "p99": 830.123513,
+      "std_dev": 128.30015757861005
+    },
+    "throughput": 16797.26332858209
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "multi-row x100",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "batch_size",
+      "_series": "multi-row",
+      "batch_size": "100",
+      "strategy": "multi-row"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 64.958974,
+      "max": 322.959069,
+      "mean": 107.02683160000001,
+      "median": 70.424233,
+      "p95": 322.959069,
+      "p99": 322.959069,
+      "std_dev": 77.94007042852115
+    },
+    "throughput": 93434.51404199093
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "multi-row x1000",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "batch_size",
+      "_series": "multi-row",
+      "batch_size": "1000",
+      "strategy": "multi-row"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 31.506615,
+      "max": 112.268376,
+      "mean": 39.920349099999996,
+      "median": 31.986437,
+      "p95": 112.268376,
+      "p99": 112.268376,
+      "std_dev": 24.117221109679026
+    },
+    "throughput": 250498.81139441242
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "UNNEST arrays",
+    "database": "PostgreSQL",
+    "params": {
+      "strategy": "unnest"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 22.490446000000002,
+      "max": 106.265,
+      "mean": 32.872709900000004,
+      "median": 23.108145999999998,
+      "p95": 106.265,
+      "p99": 106.265,
+      "std_dev": 24.914123164785646
+    },
+    "throughput": 304203.70058995346
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "COPY",
+    "database": "PostgreSQL",
+    "params": {
+      "strategy": "copy"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 15.613107,
+      "max": 98.04608300000001,
+      "mean": 24.9123974,
+      "median": 15.847127999999998,
+      "p95": 98.04608300000001,
+      "p99": 98.04608300000001,
+      "std_dev": 24.484090983351184
+    },
+    "throughput": 401406.5703688558
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "row per statement",
+    "database": "SQLite (memory)",
+    "params": {
+      "strategy": "row-autocommit"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 737.9116650000001,
+      "max": 765.151665,
+      "mean": 750.8368778000001,
+      "median": 750.612541,
+      "p95": 765.151665,
+      "p99": 765.151665,
+      "std_dev": 8.179295625817158
+    },
+    "throughput": 13318.47208850561
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "rows in one transaction",
+    "database": "SQLite (memory)",
+    "params": {
+      "strategy": "row-transaction"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 167.43015,
+      "max": 193.367792,
+      "mean": 181.61314190000002,
+      "median": 184.040915,
+      "p95": 193.367792,
+      "p99": 193.367792,
+      "std_dev": 8.843749600916983
+    },
+    "throughput": 55062.09460054497
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "multi-row x10",
+    "database": "SQLite (memory)",
+    "params": {
+      "_axis": "batch_size",
+      "_series": "multi-row",
+      "batch_size": "10",
+      "strategy": "multi-row"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 73.266366,
+      "max": 80.483615,
+      "mean": 75.8357321,
+      "median": 74.966744,
+      "p95": 80.483615,
+      "p99": 80.483615,
+      "std_dev": 2.2043844507632717
+    },
+    "throughput": 131863.96073573345
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "multi-row x100",
+    "database": "SQLite (memory)",
+    "params": {
+      "_axis": "batch_size",
+      "_series": "multi-row",
+      "batch_size": "100",
+      "strategy": "multi-row"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 9.451535,
+      "max": 11.56111,
+      "mean": 10.296090599999998,
+      "median": 9.962975,
+      "p95": 11.56111,
+      "p99": 11.56111,
+      "std_dev": 0.8670066135234725
+    },
+    "throughput": 971242.424770427
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "multi-row x1000",
+    "database": "SQLite (memory)",
+    "params": {
+      "_axis": "batch_size",
+      "_series": "multi-row",
+      "batch_size": "1000",
+      "strategy": "multi-row"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 5.265616,
+      "max": 5.401339,
+      "mean": 5.3181753,
+      "median": 5.320278,
+      "p95": 5.401339,
+      "p99": 5.401339,
+      "std_dev": 0.04064297606733548
+    },
+    "throughput": 1880344.1849688557
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "row per statement",
+    "database": "SQLite (file)",
+    "params": {
+      "strategy": "row-autocommit"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 2021.8474500000002,
+      "max": 2885.874212,
+      "mean": 2368.8451706999995,
+      "median": 2269.6561260000003,
+      "p95": 2885.874212,
+      "p99": 2885.874212,
+      "std_dev": 263.25834132518423
+    },
+    "throughput": 4221.4662755037625
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "rows in one transaction",
+    "database": "SQLite (file)",
+    "params": {
+      "strategy": "row-transaction"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 161.23931299999998,
+      "max": 191.487097,
+      "mean": 172.14918749999998,
+      "median": 173.48452699999999,
+      "p95": 191.487097,
+      "p99": 191.487097,
+      "std_dev": 10.402118540283164
+    },
+    "throughput": 58089.15014484167
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "multi-row x10",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "batch_size",
+      "_series": "multi-row",
+      "batch_size": "10",
+      "strategy": "multi-row"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 209.368473,
+      "max": 1022.78903,
+      "mean": 402.7248664,
+      "median": 413.70982499999997,
+      "p95": 1022.78903,
+      "p99": 1022.78903,
+      "std_dev": 229.99158401139428
+    },
+    "throughput": 24830.84814054581
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "multi-row x100",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "batch_size",
+      "_series": "multi-row",
+      "batch_size": "100",
+      "strategy": "multi-row"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 23.344295000000002,
+      "max": 391.31260000000003,
+      "mean": 90.9467218,
+      "median": 26.891754,
+      "p95": 391.31260000000003,
+      "p99": 391.31260000000003,
+      "std_dev": 128.55737564825617
+    },
+    "throughput": 109954.48546227864
+  },
+  {
+    "suite": "insert-strategies",
+    "operation": "multi-row x1000",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "batch_size",
+      "_series": "multi-row",
+      "batch_size": "1000",
+      "strategy": "multi-row"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 8.016266,
+      "max": 180.21403,
+      "mean": 26.6168589,
+      "median": 8.965634,
+      "p95": 180.21403,
+      "p99": 180.21403,
+      "std_dev": 51.257707516051184
+    },
+    "throughput": 375701.73240840225
+  },
+  {
+    "suite": "durability",
+    "operation": "synchronous_commit=on",
+    "database": "PostgreSQL",
+    "params": {
+      "unlogged": "false"
+    },
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 404.950287,
+      "max": 656.12558,
+      "mean": 496.4267049,
+      "median": 486.8497,
+      "p95": 656.12558,
+      "p99": 656.12558,
+      "std_dev": 75.4758120092788
+    },
+    "throughput": 2014.3960631639259
+  },
+  {
+    "suite": "durability",
+    "operation": "synchronous_commit=off",
+    "database": "PostgreSQL",
+    "params": {
+      "unlogged": "false"
+    },
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 284.84751200000005,
+      "max": 291.484938,
+      "mean": 289.2436463,
+      "median": 289.893584,
+      "p95": 291.484938,
+      "p99": 291.484938,
+      "std_dev": 1.9955655821887635
+    },
+    "throughput": 3457.292883670855
+  },
+  {
+    "suite": "durability",
+    "operation": "unlogged table",
+    "database": "PostgreSQL",
+    "params": {
+      "unlogged": "true"
+    },
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 282.607101,
+      "max": 289.768467,
+      "mean": 285.30329709999995,
+      "median": 284.838859,
+      "p95": 289.768467,
+      "p99": 289.768467,
+      "std_dev": 2.093528205237915
+    },
+    "throughput": 3505.0418630440713
+  },
+  {
+    "suite": "durability",
+    "operation": "in memory",
+    "database": "SQLite (memory)",
+    "params": {},
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 69.31636400000001,
+      "max": 80.757975,
+      "mean": 75.0044375,
+      "median": 74.833423,
+      "p95": 80.757975,
+      "p99": 80.757975,
+      "std_dev": 2.883246433932944
+    },
+    "throughput": 13332.544491117611
+  },
+  {
+    "suite": "durability",
+    "operation": "journal=DELETE synchronous=OFF",
+    "database": "SQLite (file)",
+    "params": {
+      "journal_mode": "DELETE",
+      "synchronous": "OFF"
+    },
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 155.382317,
+      "max": 164.311316,
+      "mean": 158.46511530000004,
+      "median": 158.750846,
+      "p95": 164.311316,
+      "p99": 164.311316,
+      "std_dev": 2.6351773418400524
+    },
+    "throughput": 6310.537168428765
+  },
+  {
+    "suite": "durability",
+    "operation": "journal=DELETE synchronous=NORMAL",
+    "database": "SQLite (file)",
+    "params": {
+      "journal_mode": "DELETE",
+      "synchronous": "NORMAL"
+    },
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 753.920762,
+      "max": 926.1203,
+      "mean": 804.7522511000001,
+      "median": 800.5133840000001,
+      "p95": 926.1203,
+      "p99": 926.1203,
+      "std_dev": 47.790042391763144
+    },
+    "throughput": 1242.6184563424576
+  },
+  {
+    "suite": "durability",
+    "operation": "journal=DELETE synchronous=FULL",
+    "database": "SQLite (file)",
+    "params": {
+      "journal_mode": "DELETE",
+      "synchronous": "FULL"
+    },
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 790.354173,
+      "max": 1324.340609,
+      "mean": 911.429211,
+      "median": 869.600044,
+      "p95": 1324.340609,
+      "p99": 1324.340609,
+      "std_dev": 149.8234720619451
+    },
+    "throughput": 1097.1779134693545
+  },
+  {
+    "suite": "durability",
+    "operation": "journal=WAL synchronous=OFF",
+    "database": "SQLite (file)",
+    "params": {
+      "journal_mode": "WAL",
+      "synchronous": "OFF"
+    },
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 79.566464,
+      "max": 92.841322,
+      "mean": 85.37597919999999,
+      "median": 85.540269,
+      "p95": 92.841322,
+      "p99": 92.841322,
+      "std_dev": 3.6736394784850304
+    },
+    "throughput": 11712.896406815093
+  },
+  {
+    "suite": "durability",
+    "operation": "journal=WAL synchronous=NORMAL",
+    "database": "SQLite (file)",
+    "params": {
+      "journal_mode": "WAL",
+      "synchronous": "NORMAL"
+    },
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 98.83320900000001,
+      "max": 121.845131,
+      "mean": 103.6242749,
+      "median": 100.748042,
+      "p95": 121.845131,
+      "p99": 121.845131,
+      "std_dev": 6.709796786573664
+    },
+    "throughput": 9650.248467022084
+  },
+  {
+    "suite": "durability",
+    "operation": "journal=WAL synchronous=FULL",
+    "database": "SQLite (file)",
+    "params": {
+      "journal_mode": "WAL",
+      "synchronous": "FULL"
+    },
+    "iterations": 10,
+    "records_processed": 1000,
+    "statistics": {
+      "min": 215.906562,
+      "max": 636.072348,
+      "mean": 342.09833779999997,
+      "median": 282.855946,
+      "p95": 636.072348,
+      "p99": 636.072348,
+      "std_dev": 141.865123253444
+    },
+    "throughput": 2923.1360971552785
+  },
+  {
+    "suite": "scaling",
+    "operation": "point lookup x100 @ 10000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "point lookup x100",
+      "indexed": "true",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 29.495561,
+      "max": 31.28181,
+      "mean": 30.5643848,
+      "median": 30.744541,
+      "p95": 31.28181,
+      "p99": 31.28181,
+      "std_dev": 0.5276434875388496
+    },
+    "throughput": 3271.781868156561
+  },
+  {
+    "suite": "scaling",
+    "operation": "sum over all rows @ 10000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "sum over all rows",
+      "indexed": "false",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 0.733984,
+      "max": 0.801296,
+      "mean": 0.7515545,
+      "median": 0.745321,
+      "p95": 0.801296,
+      "p99": 0.801296,
+      "std_dev": 0.020328709035499538
+    },
+    "throughput": 13305754.938597267
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (no index) @ 10000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (no index)",
+      "indexed": "false",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 0.841968,
+      "max": 0.899664,
+      "mean": 0.8706049,
+      "median": 0.879738,
+      "p95": 0.899664,
+      "p99": 0.899664,
+      "std_dev": 0.017794852348080887
+    },
+    "throughput": 114862.6661761265
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (no index) @ 10000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (no index)",
+      "indexed": "false",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 0.851116,
+      "max": 0.9475370000000001,
+      "mean": 0.8977541,
+      "median": 0.894291,
+      "p95": 0.9475370000000001,
+      "p99": 0.9475370000000001,
+      "std_dev": 0.031337260736860856
+    },
+    "throughput": 11138.907636289268
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (indexed) @ 10000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (indexed)",
+      "indexed": "true",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 0.459481,
+      "max": 0.5316099999999999,
+      "mean": 0.49619669999999994,
+      "median": 0.5004029999999999,
+      "p95": 0.5316099999999999,
+      "p99": 0.5316099999999999,
+      "std_dev": 0.022103621219383928
+    },
+    "throughput": 201532.98077153676
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (indexed) @ 10000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (indexed)",
+      "indexed": "true",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 0.332876,
+      "max": 0.384573,
+      "mean": 0.3659569,
+      "median": 0.371255,
+      "p95": 0.384573,
+      "p99": 0.384573,
+      "std_dev": 0.01611968883353522
+    },
+    "throughput": 27325.622224912277
+  },
+  {
+    "suite": "scaling",
+    "operation": "point lookup x100 @ 100000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "point lookup x100",
+      "indexed": "true",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 30.294273999999998,
+      "max": 31.697754000000003,
+      "mean": 30.9077409,
+      "median": 30.896469999999997,
+      "p95": 31.697754000000003,
+      "p99": 31.697754000000003,
+      "std_dev": 0.46094770342858987
+    },
+    "throughput": 3235.4354309990995
+  },
+  {
+    "suite": "scaling",
+    "operation": "sum over all rows @ 100000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "sum over all rows",
+      "indexed": "false",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 100000,
+    "statistics": {
+      "min": 4.5541540000000005,
+      "max": 4.787567,
+      "mean": 4.6383428,
+      "median": 4.634095,
+      "p95": 4.787567,
+      "p99": 4.787567,
+      "std_dev": 0.06621860168381691
+    },
+    "throughput": 21559424.19779754
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (no index) @ 100000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (no index)",
+      "indexed": "false",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 4.503468,
+      "max": 4.59186,
+      "mean": 4.5482673,
+      "median": 4.552136,
+      "p95": 4.59186,
+      "p99": 4.59186,
+      "std_dev": 0.02432665855003521
+    },
+    "throughput": 21986.394687049287
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (no index) @ 100000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (no index)",
+      "indexed": "false",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 5.367158000000001,
+      "max": 5.450023,
+      "mean": 5.4133506,
+      "median": 5.413488,
+      "p95": 5.450023,
+      "p99": 5.450023,
+      "std_dev": 0.028138127351335633
+    },
+    "throughput": 1847.2847481927367
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (indexed) @ 100000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (indexed)",
+      "indexed": "true",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 0.55892,
+      "max": 0.633223,
+      "mean": 0.5899053000000001,
+      "median": 0.588862,
+      "p95": 0.633223,
+      "p99": 0.633223,
+      "std_dev": 0.022168162422943404
+    },
+    "throughput": 169518.73461723432
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (indexed) @ 100000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (indexed)",
+      "indexed": "true",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 0.34514399999999995,
+      "max": 0.430738,
+      "mean": 0.37900999999999996,
+      "median": 0.380512,
+      "p95": 0.430738,
+      "p99": 0.430738,
+      "std_dev": 0.02332371841709638
+    },
+    "throughput": 26384.52811271471
+  },
+  {
+    "suite": "scaling",
+    "operation": "point lookup x100 @ 1000000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "point lookup x100",
+      "indexed": "true",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 30.196807999999997,
+      "max": 32.203625,
+      "mean": 31.04244,
+      "median": 30.997418999999997,
+      "p95": 32.203625,
+      "p99": 32.203625,
+      "std_dev": 0.5571915667389459
+    },
+    "throughput": 3221.3962562221272
+  },
+  {
+    "suite": "scaling",
+    "operation": "sum over all rows @ 1000000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "sum over all rows",
+      "indexed": "false",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 1000000,
+    "statistics": {
+      "min": 49.522327999999995,
+      "max": 50.392596999999995,
+      "mean": 50.000894900000006,
+      "median": 50.135020000000004,
+      "p95": 50.392596999999995,
+      "p99": 50.392596999999995,
+      "std_dev": 0.27527779576945616
+    },
+    "throughput": 19999642.04640665
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (no index) @ 1000000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (no index)",
+      "indexed": "false",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 48.174018,
+      "max": 49.241755,
+      "mean": 48.686534800000004,
+      "median": 48.624159999999996,
+      "p95": 49.241755,
+      "p99": 49.241755,
+      "std_dev": 0.30272755377560157
+    },
+    "throughput": 2053.9559944200423
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (no index) @ 1000000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (no index)",
+      "indexed": "false",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 35.05182,
+      "max": 37.866246,
+      "mean": 36.894148099999995,
+      "median": 37.068711,
+      "p95": 37.866246,
+      "p99": 37.866246,
+      "std_dev": 0.6902387281903919
+    },
+    "throughput": 271.0456946422894
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (indexed) @ 1000000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (indexed)",
+      "indexed": "true",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 0.575401,
+      "max": 0.6142740000000001,
+      "mean": 0.5998148000000001,
+      "median": 0.601966,
+      "p95": 0.6142740000000001,
+      "p99": 0.6142740000000001,
+      "std_dev": 0.011964627338952101
+    },
+    "throughput": 166718.12699519916
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (indexed) @ 1000000 rows",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (indexed)",
+      "indexed": "true",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 0.335785,
+      "max": 0.4191,
+      "mean": 0.3760548,
+      "median": 0.373688,
+      "p95": 0.4191,
+      "p99": 0.4191,
+      "std_dev": 0.02665396653708411
+    },
+    "throughput": 26591.86905738206
+  },
+  {
+    "suite": "scaling",
+    "operation": "point lookup x100 @ 10000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "point lookup x100",
+      "indexed": "true",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 7.907611,
+      "max": 8.64466,
+      "mean": 8.2260358,
+      "median": 8.147286,
+      "p95": 8.64466,
+      "p99": 8.64466,
+      "std_dev": 0.2166357415099363
+    },
+    "throughput": 12156.523802145379
+  },
+  {
+    "suite": "scaling",
+    "operation": "sum over all rows @ 10000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "sum over all rows",
+      "indexed": "false",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 10000,
+    "statistics": {
+      "min": 0.36135300000000004,
+      "max": 0.510373,
+      "mean": 0.40978080000000006,
+      "median": 0.399015,
+      "p95": 0.510373,
+      "p99": 0.510373,
+      "std_dev": 0.03932747300755541
+    },
+    "throughput": 24403290.734949023
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (no index) @ 10000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (no index)",
+      "indexed": "false",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 0.616267,
+      "max": 0.951437,
+      "mean": 0.6850554999999999,
+      "median": 0.6713210000000001,
+      "p95": 0.951437,
+      "p99": 0.951437,
+      "std_dev": 0.09152240462340355
+    },
+    "throughput": 145973.57440382568
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (no index) @ 10000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (no index)",
+      "indexed": "false",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 0.50871,
+      "max": 0.582326,
+      "mean": 0.5450756,
+      "median": 0.5516800000000001,
+      "p95": 0.582326,
+      "p99": 0.582326,
+      "std_dev": 0.023154784659763103
+    },
+    "throughput": 18346.07896592693
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (indexed) @ 10000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (indexed)",
+      "indexed": "true",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 0.379045,
+      "max": 0.471761,
+      "mean": 0.42442670000000005,
+      "median": 0.427418,
+      "p95": 0.471761,
+      "p99": 0.471761,
+      "std_dev": 0.03042985236917851
+    },
+    "throughput": 235611.9443003939
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (indexed) @ 10000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (indexed)",
+      "indexed": "true",
+      "rows": "10000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 0.08139199999999999,
+      "max": 0.130106,
+      "mean": 0.10334729999999999,
+      "median": 0.10009,
+      "p95": 0.130106,
+      "p99": 0.130106,
+      "std_dev": 0.015560869776783044
+    },
+    "throughput": 96761.11519120481
+  },
+  {
+    "suite": "scaling",
+    "operation": "point lookup x100 @ 100000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "point lookup x100",
+      "indexed": "true",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 7.831796000000001,
+      "max": 8.836779,
+      "mean": 8.1408765,
+      "median": 8.131203,
+      "p95": 8.836779,
+      "p99": 8.836779,
+      "std_dev": 0.2884100288163536
+    },
+    "throughput": 12283.689600253732
+  },
+  {
+    "suite": "scaling",
+    "operation": "sum over all rows @ 100000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "sum over all rows",
+      "indexed": "false",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 100000,
+    "statistics": {
+      "min": 4.290167,
+      "max": 4.533402,
+      "mean": 4.373544000000001,
+      "median": 4.336666,
+      "p95": 4.533402,
+      "p99": 4.533402,
+      "std_dev": 0.0802727526997797
+    },
+    "throughput": 22864752.246690553
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (no index) @ 100000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (no index)",
+      "indexed": "false",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 5.2307760000000005,
+      "max": 5.969933999999999,
+      "mean": 5.5005489,
+      "median": 5.346216,
+      "p95": 5.969933999999999,
+      "p99": 5.969933999999999,
+      "std_dev": 0.2942119177625032
+    },
+    "throughput": 18180.003817437202
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (no index) @ 100000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (no index)",
+      "indexed": "false",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 5.361715,
+      "max": 5.4399560000000005,
+      "mean": 5.4007001,
+      "median": 5.397286,
+      "p95": 5.4399560000000005,
+      "p99": 5.4399560000000005,
+      "std_dev": 0.02616460289952844
+    },
+    "throughput": 1851.611793811695
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (indexed) @ 100000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (indexed)",
+      "indexed": "true",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 0.359541,
+      "max": 0.48509399999999997,
+      "mean": 0.41829849999999996,
+      "median": 0.416226,
+      "p95": 0.48509399999999997,
+      "p99": 0.48509399999999997,
+      "std_dev": 0.04117166929151645
+    },
+    "throughput": 239063.7308046766
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (indexed) @ 100000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (indexed)",
+      "indexed": "true",
+      "rows": "100000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 0.087532,
+      "max": 0.127567,
+      "mean": 0.1074522,
+      "median": 0.108764,
+      "p95": 0.127567,
+      "p99": 0.127567,
+      "std_dev": 0.012479732575660426
+    },
+    "throughput": 93064.63711306051
+  },
+  {
+    "suite": "scaling",
+    "operation": "point lookup x100 @ 1000000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "point lookup x100",
+      "indexed": "true",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 7.779538,
+      "max": 8.845342,
+      "mean": 8.207304400000002,
+      "median": 8.278644,
+      "p95": 8.845342,
+      "p99": 8.845342,
+      "std_dev": 0.2977790459307708
+    },
+    "throughput": 12184.268442632636
+  },
+  {
+    "suite": "scaling",
+    "operation": "sum over all rows @ 1000000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "sum over all rows",
+      "indexed": "false",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 1000000,
+    "statistics": {
+      "min": 42.183579,
+      "max": 43.340154,
+      "mean": 42.606185800000006,
+      "median": 42.560645,
+      "p95": 43.340154,
+      "p99": 43.340154,
+      "std_dev": 0.2863165265072194
+    },
+    "throughput": 23470770.293641254
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (no index) @ 1000000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (no index)",
+      "indexed": "false",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 46.066197,
+      "max": 53.425852000000006,
+      "mean": 47.6415317,
+      "median": 46.773981,
+      "p95": 53.425852000000006,
+      "p99": 53.425852000000006,
+      "std_dev": 2.313641329895542
+    },
+    "throughput": 2099.0089199839895
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (no index) @ 1000000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (no index)",
+      "indexed": "false",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 53.885313999999994,
+      "max": 54.502993,
+      "mean": 54.14976849999999,
+      "median": 54.125464,
+      "p95": 54.502993,
+      "p99": 54.502993,
+      "std_dev": 0.21117722343579048
+    },
+    "throughput": 184.672996339772
+  },
+  {
+    "suite": "scaling",
+    "operation": "range scan (indexed) @ 1000000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "range scan (indexed)",
+      "indexed": "true",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 100,
+    "statistics": {
+      "min": 0.36107700000000004,
+      "max": 0.528942,
+      "mean": 0.43581770000000003,
+      "median": 0.424585,
+      "p95": 0.528942,
+      "p99": 0.528942,
+      "std_dev": 0.04881800153642096
+    },
+    "throughput": 229453.73719332647
+  },
+  {
+    "suite": "scaling",
+    "operation": "top 10 (indexed) @ 1000000 rows",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "rows",
+      "_series": "top 10 (indexed)",
+      "indexed": "true",
+      "rows": "1000000"
+    },
+    "iterations": 10,
+    "records_processed": 10,
+    "statistics": {
+      "min": 0.076455,
+      "max": 0.12994499999999998,
+      "mean": 0.1086404,
+      "median": 0.111638,
+      "p95": 0.12994499999999998,
+      "p99": 0.12994499999999998,
+      "std_dev": 0.018489853829600705
+    },
+    "throughput": 92046.78922389829
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 1 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "1",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 4121.441402,
+      "max": 4175.097855999999,
+      "mean": 4144.133975400001,
+      "median": 4143.01118,
+      "p95": 4175.097855999999,
+      "p99": 4175.097855999999,
+      "std_dev": 14.705373925074813
+    },
+    "throughput": 4826.098798620418
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 2 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "2",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 2758.4448740000003,
+      "max": 2818.947219,
+      "mean": 2775.5359976000004,
+      "median": 2776.294357,
+      "p95": 2818.947219,
+      "p99": 2818.947219,
+      "std_dev": 16.146195223165627
+    },
+    "throughput": 7205.815387476132
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 4 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "4",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1916.92967,
+      "max": 1944.9272760000001,
+      "mean": 1933.7873516999996,
+      "median": 1937.788324,
+      "p95": 1944.9272760000001,
+      "p99": 1944.9272760000001,
+      "std_dev": 9.310773705336095
+    },
+    "throughput": 10342.398807406578
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 8 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "8",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1483.257568,
+      "max": 1532.8132509999998,
+      "mean": 1505.023172,
+      "median": 1502.608052,
+      "p95": 1532.8132509999998,
+      "p99": 1532.8132509999998,
+      "std_dev": 15.636718927957846
+    },
+    "throughput": 13288.83194098755
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 16 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "16",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1389.129169,
+      "max": 1423.256608,
+      "mean": 1404.9531251,
+      "median": 1403.8249620000001,
+      "p95": 1423.256608,
+      "p99": 1423.256608,
+      "std_dev": 10.480485211175264
+    },
+    "throughput": 14235.350377669336
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 1 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "1",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 4636.800284,
+      "max": 5579.412822,
+      "mean": 4834.2863363,
+      "median": 4686.275678999999,
+      "p95": 5579.412822,
+      "p99": 5579.412822,
+      "std_dev": 312.5878574105521
+    },
+    "throughput": 4137.115306932217
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 2 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "2",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 2942.0764510000004,
+      "max": 3042.685869,
+      "mean": 2987.6537012,
+      "median": 2990.184043,
+      "p95": 3042.685869,
+      "p99": 3042.685869,
+      "std_dev": 29.37411248507756
+    },
+    "throughput": 6694.216264745456
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 4 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "4",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 2036.792448,
+      "max": 2307.964948,
+      "mean": 2138.6871804,
+      "median": 2133.9319419999997,
+      "p95": 2307.964948,
+      "p99": 2307.964948,
+      "std_dev": 76.27466377773841
+    },
+    "throughput": 9351.531249305654
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 8 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "8",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1605.5502609999999,
+      "max": 2989.1250330000003,
+      "mean": 2007.1922544000001,
+      "median": 1934.037118,
+      "p95": 2989.1250330000003,
+      "p99": 2989.1250330000003,
+      "std_dev": 410.1434619129557
+    },
+    "throughput": 9964.167585918918
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 16 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "16",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1441.778119,
+      "max": 2080.649602,
+      "mean": 1723.2261882000003,
+      "median": 1837.424196,
+      "p95": 2080.649602,
+      "p99": 2080.649602,
+      "std_dev": 228.20649337171795
+    },
+    "throughput": 11606.137451341223
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 1 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "1",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 7397.782206999999,
+      "max": 11165.200542,
+      "mean": 8390.1345571,
+      "median": 8150.407928,
+      "p95": 11165.200542,
+      "p99": 11165.200542,
+      "std_dev": 1149.5736980962095
+    },
+    "throughput": 2383.751996334238
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 2 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "2",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 4382.021564000001,
+      "max": 8813.398539,
+      "mean": 6109.823234,
+      "median": 5750.979656,
+      "p95": 8813.398539,
+      "p99": 8813.398539,
+      "std_dev": 1229.7552422276055
+    },
+    "throughput": 3273.4171241982613
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 4 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "4",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 3064.253006,
+      "max": 4754.59794,
+      "mean": 3342.8888099000005,
+      "median": 3147.628185,
+      "p95": 4754.59794,
+      "p99": 4754.59794,
+      "std_dev": 498.84320150764
+    },
+    "throughput": 5982.849307093251
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 8 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "8",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 2114.4313380000003,
+      "max": 4386.291537,
+      "mean": 2910.2250886000006,
+      "median": 2881.404293,
+      "p95": 4386.291537,
+      "p99": 4386.291537,
+      "std_dev": 610.778693993594
+    },
+    "throughput": 6872.320659437804
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 16 clients",
+    "database": "PostgreSQL",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "16",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1781.76377,
+      "max": 4174.942246,
+      "mean": 2756.1111458,
+      "median": 2637.341678,
+      "p95": 4174.942246,
+      "p99": 4174.942246,
+      "std_dev": 746.5560879565548
+    },
+    "throughput": 7256.601400301917
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 1 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "1",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 828.932165,
+      "max": 907.897573,
+      "mean": 878.3575924,
+      "median": 880.900499,
+      "p95": 907.897573,
+      "p99": 907.897573,
+      "std_dev": 25.161861651810604
+    },
+    "throughput": 22769.76959389917
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 2 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "2",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 455.970265,
+      "max": 463.838149,
+      "mean": 457.93637960000007,
+      "median": 457.54970000000003,
+      "p95": 463.838149,
+      "p99": 463.838149,
+      "std_dev": 2.0772372687446263
+    },
+    "throughput": 43674.189016102355
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 4 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "4",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 261.98734099999996,
+      "max": 286.186661,
+      "mean": 273.716415,
+      "median": 271.861138,
+      "p95": 286.186661,
+      "p99": 286.186661,
+      "std_dev": 7.935821215661268
+    },
+    "throughput": 73068.32511305543
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 8 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "8",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 189.65264200000001,
+      "max": 199.12528500000002,
+      "mean": 193.633791,
+      "median": 193.939245,
+      "p95": 199.12528500000002,
+      "p99": 199.12528500000002,
+      "std_dev": 2.528902324370993
+    },
+    "throughput": 103287.75724894009
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-only @ 16 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-only",
+      "clients": "16",
+      "mix": "read-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 160.364696,
+      "max": 191.851823,
+      "mean": 175.0331577,
+      "median": 177.021555,
+      "p95": 191.851823,
+      "p99": 191.851823,
+      "std_dev": 8.196989511044867
+    },
+    "throughput": 114264.0643796144
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 1 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "1",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 909.004951,
+      "max": 1304.2539610000001,
+      "mean": 1046.3365028000003,
+      "median": 1094.509342,
+      "p95": 1304.2539610000001,
+      "p99": 1304.2539610000001,
+      "std_dev": 124.38675222070603
+    },
+    "throughput": 19114.309733513004
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 2 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "2",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 586.52998,
+      "max": 658.415013,
+      "mean": 608.7899447,
+      "median": 609.668568,
+      "p95": 658.415013,
+      "p99": 658.415013,
+      "std_dev": 18.89502091121798
+    },
+    "throughput": 32852.053773417065
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 4 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "4",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 375.487817,
+      "max": 418.267762,
+      "mean": 394.49260769999995,
+      "median": 397.375173,
+      "p95": 418.267762,
+      "p99": 418.267762,
+      "std_dev": 11.96006130822269
+    },
+    "throughput": 50698.03491782896
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 8 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "8",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 279.756688,
+      "max": 326.599088,
+      "mean": 302.80707540000003,
+      "median": 304.124567,
+      "p95": 326.599088,
+      "p99": 326.599088,
+      "std_dev": 12.358142786398597
+    },
+    "throughput": 66048.65481951021
+  },
+  {
+    "suite": "concurrency",
+    "operation": "read-mostly @ 16 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "read-mostly",
+      "clients": "16",
+      "mix": "read-mostly"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 242.301875,
+      "max": 270.835181,
+      "mean": 251.19646319999998,
+      "median": 246.958954,
+      "p95": 270.835181,
+      "p99": 270.835181,
+      "std_dev": 9.444780666439875
+    },
+    "throughput": 79618.95539936886
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 1 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "1",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1235.490782,
+      "max": 1540.5210490000002,
+      "mean": 1384.5026269,
+      "median": 1395.3757229999999,
+      "p95": 1540.5210490000002,
+      "p99": 1540.5210490000002,
+      "std_dev": 81.39138785755581
+    },
+    "throughput": 14445.620839868989
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 2 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "2",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1176.486018,
+      "max": 1235.823227,
+      "mean": 1202.478762,
+      "median": 1202.171674,
+      "p95": 1235.823227,
+      "p99": 1235.823227,
+      "std_dev": 18.292998177085874
+    },
+    "throughput": 16632.310384206186
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 4 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "4",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1122.657558,
+      "max": 1233.006043,
+      "mean": 1152.1156792,
+      "median": 1139.3580189999998,
+      "p95": 1233.006043,
+      "p99": 1233.006043,
+      "std_dev": 34.51539634227758
+    },
+    "throughput": 17359.367953300916
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 8 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "8",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1089.27116,
+      "max": 1275.608655,
+      "mean": 1138.3229054,
+      "median": 1116.480598,
+      "p95": 1275.608655,
+      "p99": 1275.608655,
+      "std_dev": 69.38388374198271
+    },
+    "throughput": 17569.707070923003
+  },
+  {
+    "suite": "concurrency",
+    "operation": "write-only @ 16 clients",
+    "database": "SQLite (file)",
+    "params": {
+      "_axis": "clients",
+      "_metric": "throughput",
+      "_series": "write-only",
+      "clients": "16",
+      "mix": "write-only"
+    },
+    "iterations": 10,
+    "records_processed": 20000,
+    "statistics": {
+      "min": 1166.162793,
+      "max": 1264.450148,
+      "mean": 1195.2775279000002,
+      "median": 1184.4004830000001,
+      "p95": 1264.450148,
+      "p99": 1264.450148,
+      "std_dev": 31.376344640603612
+    },
+    "throughput": 16732.51569879196
+  }
+]

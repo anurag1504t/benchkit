@@ -4,12 +4,22 @@ A small Rust CLI that runs the same set of timed operations against PostgreSQL a
 
 It is a learning project, not a rigorous benchmark. Read [What the benchmarks measure](#what-the-benchmarks-measure) before drawing conclusions from the numbers.
 
+## What it found
+
+From one run on a 4-core GitHub Actions runner, medians of 10 timed runs. The full write-up, with caveats, is in [docs/findings.md](docs/findings.md); the raw results are in [docs/results](docs/results).
+
+- **How you write matters more than which database you use.** Loading 10,000 rows into PostgreSQL took 4.36 s one statement at a time and 15.8 ms with `COPY`. On-disk SQLite went from 2.27 s to 8.97 ms with 1,000-row statements.
+- **Most of a small PostgreSQL statement is the round trip.** A primary-key lookup cost 310 µs and a durable single-row commit 487 µs. An in-process SQLite commit in WAL mode cost 101 to 283 µs depending on the sync setting.
+- **An index is worth two orders of magnitude; the engine is not.** A 100-row range scan over a million rows took 48.6 ms (PostgreSQL) and 46.8 ms (SQLite) without an index, and 0.602 ms and 0.425 ms with one.
+- **PostgreSQL wins when a query returns many rows.** Fetching 10,000 rows took 6.28 ms against SQLite's 29.3 ms, and a three-table join 1.95 ms against 6.15 ms.
+- **SQLite writes do not scale with clients.** From 1 to 16 clients PostgreSQL write throughput rose 3.1x and SQLite's 1.2x. SQLite was still ahead at 16 clients on this machine, so this run does not show where they cross.
+
 ## Features
 
 - **Standard suites** on both databases: batched insert, full fetch, range fetch, update, delete, and an optional multi-table suite with join, aggregation and analytics queries
 - **Experiments** that answer one question each, for example how much the insert strategy matters
 - Warm-up runs, then several timed runs per operation; reports mean, median, min, max, p95, p99 and standard deviation
-- Colour-coded terminal tables, plus JSON and CSV export
+- Colour-coded terminal tables, JSON and CSV export, and a self-contained HTML report with charts
 - A GitHub Actions workflow that runs everything on a clean machine
 
 ## Prerequisites
@@ -55,6 +65,12 @@ cargo run --release -- experiment insert-strategies
 cargo run --release -- experiment --all
 ```
 
+Turn the results into an HTML report:
+
+```bash
+cargo run --release -- report --out report.html
+```
+
 ## Configuration
 
 Every setting is a command-line flag and an environment variable; the flag wins. `benchkit --help` lists them all. The tool does not read a `.env` file; `.env.example` only documents the variables. An invalid value is an error, not a silent default.
@@ -84,6 +100,17 @@ The range query always covers a tenth of the basic table.
 
 Each result carries its suite, operation, database, any parameters (such as `batch_size`), the number of records one run processed, the statistics in milliseconds, and throughput in records per second.
 
+### HTML report
+
+`benchkit report` reads the JSON result files (by default the two in the output directory; or name any number of files) and writes one HTML file with no external dependencies. Suites are drawn as dot plots on a log scale, with whiskers from the fastest to the slowest run. Experiments that vary one number, such as table size or client count, are drawn as small line charts. Every chart has a table of its figures, hover and keyboard tooltips, and light and dark themes.
+
+| Flag | Description |
+|------|-------------|
+| `--out` | Output file (default `report.html`) |
+| `--title` | Report title |
+| `--machine` | Text file describing the machine, shown at the bottom |
+| `--intro` | File with an HTML fragment to place above the charts, for commentary |
+
 ## What the benchmarks measure
 
 | Label | What runs | "Records" |
@@ -99,6 +126,8 @@ Each result carries its suite, operation, database, any parameters (such as `bat
 | `ANALYTICS` | Per-user order count, total spend and average product price | rows fetched |
 
 Throughput is records divided by the mean time.
+
+Results name the database and where it stored its data: `PostgreSQL`, `SQLite (memory)` or `SQLite (file)`.
 
 Both databases are loaded with identical data: the multi-table workload is generated from a fixed seed, so it is also the same on every run.
 
@@ -124,7 +153,7 @@ Experiments use `--iterations`, `--warmup` and `--insert-count`, create their ow
 
 ## Running on a clean machine
 
-The **Benchmark** workflow (`.github/workflows/benchmark.yml`) runs the suites and every experiment on a GitHub Actions runner against a PostgreSQL 16 service, and uploads the JSON and CSV results with a description of the machine. Start it from the Actions tab, or push a branch named `bench/<anything>`.
+The **Benchmark** workflow (`.github/workflows/benchmark.yml`) runs the suites and every experiment on a GitHub Actions runner against a PostgreSQL 16 service, and uploads the JSON and CSV results, the HTML report and a description of the machine. Start it from the Actions tab, or push a branch named `bench/<anything>`.
 
 ## Project layout
 
@@ -137,6 +166,7 @@ The **Benchmark** workflow (`.github/workflows/benchmark.yml`) runs the suites a
 - `src/data_generator.rs`: seeded fake data for the multi-table suite
 - `src/config.rs`: command-line and environment configuration
 - `src/report.rs`: terminal tables, JSON and CSV export
+- `src/html_report.rs`, `src/report_template.html`: the HTML report
 - `src/main.rs`: entry point; `tests/suites.rs`: end-to-end tests
 
 ## Development

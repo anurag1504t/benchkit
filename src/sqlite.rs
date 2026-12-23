@@ -8,6 +8,8 @@ use std::str::FromStr;
 
 pub struct SqliteDb {
     pool: SqlitePool,
+    /// `SQLite (memory)` or `SQLite (file)`, so results say which was measured
+    name: &'static str,
 }
 
 impl SqliteDb {
@@ -25,7 +27,14 @@ impl SqliteDb {
             .connect_with(options)
             .await?;
 
-        Ok(Self { pool })
+        let in_memory = url.contains(":memory:") || url.contains("mode=memory");
+        let name = if in_memory {
+            "SQLite (memory)"
+        } else {
+            "SQLite (file)"
+        };
+
+        Ok(Self { pool, name })
     }
 }
 
@@ -284,6 +293,6 @@ impl Database for SqliteDb {
     }
 
     fn name(&self) -> &str {
-        "SQLite"
+        self.name
     }
 }
