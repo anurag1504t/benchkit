@@ -1,9 +1,9 @@
-use async_trait::async_trait;
-use anyhow::Result;
-use sqlx::postgres::{PgPool, PgPoolOptions};
-use sqlx::QueryBuilder;
+use crate::data_generator::{OrderRecord, ProductRecord, UserRecord};
 use crate::database::{Database, MAX_ROWS_PER_INSERT};
-use crate::data_generator::{UserRecord, ProductRecord, OrderRecord};
+use anyhow::Result;
+use async_trait::async_trait;
+use sqlx::QueryBuilder;
+use sqlx::postgres::{PgPool, PgPoolOptions};
 
 pub struct PostgresDb {
     pool: PgPool,
@@ -24,13 +24,13 @@ impl PostgresDb {
 impl Database for PostgresDb {
     async fn setup(&self) -> Result<()> {
         sqlx::query(
-            "CREATE TABLE IF NOT EXISTS benchmark_data (
+            "CREATE TABLE IF NOT EXISTS benchkit_data (
                 id SERIAL PRIMARY KEY,
                 name VARCHAR(255) NOT NULL,
                 value INTEGER NOT NULL,
                 description TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )"
+            )",
         )
         .execute(&self.pool)
         .await?;
@@ -39,7 +39,7 @@ impl Database for PostgresDb {
     }
 
     async fn teardown(&self) -> Result<()> {
-        sqlx::query("DROP TABLE IF EXISTS benchmark_data")
+        sqlx::query("DROP TABLE IF EXISTS benchkit_data")
             .execute(&self.pool)
             .await?;
 
@@ -47,19 +47,18 @@ impl Database for PostgresDb {
     }
 
     async fn select_all(&self) -> Result<usize> {
-        let rows: Vec<(i32, String, i32, Option<String>)> = sqlx::query_as(
-            "SELECT id, name, value, description FROM benchmark_data"
-        )
-        .fetch_all(&self.pool)
-        .await?;
+        let rows: Vec<(i32, String, i32, Option<String>)> =
+            sqlx::query_as("SELECT id, name, value, description FROM benchkit_data")
+                .fetch_all(&self.pool)
+                .await?;
 
         Ok(rows.len())
     }
 
     async fn select_range(&self, start: i32, end: i32) -> Result<usize> {
         let rows: Vec<(i32, String, i32, Option<String>)> = sqlx::query_as(
-            "SELECT id, name, value, description FROM benchmark_data
-             WHERE value >= $1 AND value < $2"
+            "SELECT id, name, value, description FROM benchkit_data
+             WHERE value >= $1 AND value < $2",
         )
         .bind(start)
         .bind(end)
@@ -72,9 +71,9 @@ impl Database for PostgresDb {
     async fn update_batch(&self, count: usize) -> Result<usize> {
         // Derive the new value from `name` so every iteration does the same work
         let result = sqlx::query(
-            "UPDATE benchmark_data
+            "UPDATE benchkit_data
              SET description = 'Updated: ' || name
-             WHERE id <= $1"
+             WHERE id <= $1",
         )
         .bind(count as i64)
         .execute(&self.pool)
@@ -84,12 +83,10 @@ impl Database for PostgresDb {
     }
 
     async fn delete_batch(&self, count: usize) -> Result<usize> {
-        let result = sqlx::query(
-            "DELETE FROM benchmark_data WHERE id <= $1"
-        )
-        .bind(count as i64)
-        .execute(&self.pool)
-        .await?;
+        let result = sqlx::query("DELETE FROM benchkit_data WHERE id <= $1")
+            .bind(count as i64)
+            .execute(&self.pool)
+            .await?;
 
         Ok(result.rows_affected() as usize)
     }
@@ -97,21 +94,21 @@ impl Database for PostgresDb {
     async fn setup_complex(&self) -> Result<()> {
         // Create users table
         sqlx::query(
-            "CREATE TABLE IF NOT EXISTS users (
+            "CREATE TABLE IF NOT EXISTS benchkit_users (
                 id SERIAL PRIMARY KEY,
                 name VARCHAR(255) NOT NULL,
                 email VARCHAR(255) NOT NULL,
                 age INTEGER NOT NULL,
                 score INTEGER NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )"
+            )",
         )
         .execute(&self.pool)
         .await?;
 
         // Create products table
         sqlx::query(
-            "CREATE TABLE IF NOT EXISTS products (
+            "CREATE TABLE IF NOT EXISTS benchkit_products (
                 id SERIAL PRIMARY KEY,
                 name VARCHAR(255) NOT NULL,
                 description TEXT,
@@ -119,23 +116,23 @@ impl Database for PostgresDb {
                 category VARCHAR(100) NOT NULL,
                 stock INTEGER NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )"
+            )",
         )
         .execute(&self.pool)
         .await?;
 
         // Create orders table
         sqlx::query(
-            "CREATE TABLE IF NOT EXISTS orders (
+            "CREATE TABLE IF NOT EXISTS benchkit_orders (
                 id SERIAL PRIMARY KEY,
                 user_id INTEGER NOT NULL,
                 product_id INTEGER NOT NULL,
                 quantity INTEGER NOT NULL,
                 total_price INTEGER NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (user_id) REFERENCES users(id),
-                FOREIGN KEY (product_id) REFERENCES products(id)
-            )"
+                FOREIGN KEY (user_id) REFERENCES benchkit_users(id),
+                FOREIGN KEY (product_id) REFERENCES benchkit_products(id)
+            )",
         )
         .execute(&self.pool)
         .await?;
@@ -144,13 +141,13 @@ impl Database for PostgresDb {
     }
 
     async fn teardown_complex(&self) -> Result<()> {
-        sqlx::query("DROP TABLE IF EXISTS orders CASCADE")
+        sqlx::query("DROP TABLE IF EXISTS benchkit_orders CASCADE")
             .execute(&self.pool)
             .await?;
-        sqlx::query("DROP TABLE IF EXISTS products CASCADE")
+        sqlx::query("DROP TABLE IF EXISTS benchkit_products CASCADE")
             .execute(&self.pool)
             .await?;
-        sqlx::query("DROP TABLE IF EXISTS users CASCADE")
+        sqlx::query("DROP TABLE IF EXISTS benchkit_users CASCADE")
             .execute(&self.pool)
             .await?;
 
@@ -165,7 +162,7 @@ impl Database for PostgresDb {
 
             // One multi-row INSERT per batch
             let mut builder = QueryBuilder::<sqlx::Postgres>::new(
-                "INSERT INTO benchmark_data (name, value, description) "
+                "INSERT INTO benchkit_data (name, value, description) ",
             );
             builder.push_values(chunk_start..chunk_end, |mut row, i| {
                 row.push_bind(format!("Record {}", i))
@@ -181,8 +178,8 @@ impl Database for PostgresDb {
     async fn insert_users(&self, users: &[UserRecord]) -> Result<()> {
         for user in users {
             sqlx::query(
-                "INSERT INTO users (name, email, age, score)
-                 VALUES ($1, $2, $3, $4)"
+                "INSERT INTO benchkit_users (name, email, age, score)
+                 VALUES ($1, $2, $3, $4)",
             )
             .bind(&user.name)
             .bind(&user.email)
@@ -198,8 +195,8 @@ impl Database for PostgresDb {
     async fn insert_products(&self, products: &[ProductRecord]) -> Result<()> {
         for product in products {
             sqlx::query(
-                "INSERT INTO products (name, description, price, category, stock)
-                 VALUES ($1, $2, $3, $4, $5)"
+                "INSERT INTO benchkit_products (name, description, price, category, stock)
+                 VALUES ($1, $2, $3, $4, $5)",
             )
             .bind(&product.name)
             .bind(&product.description)
@@ -216,8 +213,8 @@ impl Database for PostgresDb {
     async fn insert_orders(&self, orders: &[OrderRecord]) -> Result<()> {
         for order in orders {
             sqlx::query(
-                "INSERT INTO orders (user_id, product_id, quantity, total_price)
-                 VALUES ($1, $2, $3, $4)"
+                "INSERT INTO benchkit_orders (user_id, product_id, quantity, total_price)
+                 VALUES ($1, $2, $3, $4)",
             )
             .bind(order.user_id)
             .bind(order.product_id)
@@ -233,9 +230,9 @@ impl Database for PostgresDb {
     async fn aggregate_query(&self) -> Result<usize> {
         let rows: Vec<(String, i64, i64)> = sqlx::query_as(
             "SELECT category, COUNT(*), SUM(price)
-             FROM products
+             FROM benchkit_products
              WHERE price > 100
-             GROUP BY category"
+             GROUP BY category",
         )
         .fetch_all(&self.pool)
         .await?;
@@ -246,10 +243,10 @@ impl Database for PostgresDb {
     async fn join_query(&self) -> Result<usize> {
         let rows: Vec<(i32, String, String, i32)> = sqlx::query_as(
             "SELECT o.id, u.name, p.name, o.total_price
-             FROM orders o
-             INNER JOIN users u ON o.user_id = u.id
-             INNER JOIN products p ON o.product_id = p.id
-             WHERE u.age > 25 AND p.price > 50"
+             FROM benchkit_orders o
+             INNER JOIN benchkit_users u ON o.user_id = u.id
+             INNER JOIN benchkit_products p ON o.product_id = p.id
+             WHERE u.age > 25 AND p.price > 50",
         )
         .fetch_all(&self.pool)
         .await?;
@@ -265,11 +262,11 @@ impl Database for PostgresDb {
                 COUNT(o.id) AS order_count,
                 SUM(o.total_price) AS total_spent,
                 CAST(AVG(p.price) AS DOUBLE PRECISION) AS avg_product_price
-             FROM users u
-             LEFT JOIN orders o ON u.id = o.user_id
-             LEFT JOIN products p ON o.product_id = p.id
+             FROM benchkit_users u
+             LEFT JOIN benchkit_orders o ON u.id = o.user_id
+             LEFT JOIN benchkit_products p ON o.product_id = p.id
              GROUP BY u.id, u.name
-             HAVING COUNT(o.id) > 0"
+             HAVING COUNT(o.id) > 0",
         )
         .fetch_all(&self.pool)
         .await?;

@@ -1,25 +1,111 @@
-use std::env;
-use serde::{Deserialize, Serialize};
+use crate::measure::Plan;
+use clap::builder::FalseyValueParser;
+use clap::{Args, Parser, Subcommand};
+use serde::Serialize;
+use std::path::PathBuf;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Parser, Debug)]
+#[command(
+    name = "benchkit",
+    version,
+    about = "Run the same timed workloads against PostgreSQL and SQLite and compare them"
+)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Option<Command>,
+
+    #[command(flatten)]
+    pub config: BenchmarkConfig,
+}
+
+#[derive(Subcommand, Debug)]
+pub enum Command {
+    /// Run the standard suites (the default when no command is given)
+    Run,
+    /// Run experiments by name
+    Experiment {
+        /// Names of the experiments to run (see `benchkit list`)
+        names: Vec<String>,
+        /// Run every experiment
+        #[arg(long)]
+        all: bool,
+    },
+    /// List the available experiments
+    List,
+}
+
+fn positive(value: &str) -> Result<usize, String> {
+    match value.trim().parse::<usize>() {
+        Ok(n) if n >= 1 => Ok(n),
+        _ => Err("must be a whole number of 1 or more".to_string()),
+    }
+}
+
+/// Every setting can be given as a flag or as the environment variable shown
+/// in `--help`; the flag wins.
+#[derive(Args, Debug, Clone, Serialize)]
 pub struct BenchmarkConfig {
-    // Database connections
+    /// PostgreSQL connection URL; PostgreSQL is skipped when unset
+    #[arg(long, env = "POSTGRES_URL", global = true, hide_env_values = true)]
     pub postgres_url: Option<String>,
+
+    /// SQLite connection URL for the standard suites
+    #[arg(
+        long,
+        env = "SQLITE_URL",
+        global = true,
+        default_value = "sqlite::memory:"
+    )]
     pub sqlite_url: String,
 
-    // Benchmark parameters
+    /// Timed runs per operation
+    #[arg(long, env = "ITERATIONS", global = true, default_value_t = 5, value_parser = positive)]
     pub iterations: usize,
-    pub insert_count: usize,
-    pub insert_batch_size: usize,
-    pub update_batch_size: usize,
-    pub delete_batch_size: usize,
-    pub select_range_size: usize,
 
-    // Complex scenarios
+    /// Untimed runs per operation before the timed ones
+    #[arg(long, env = "WARMUP", global = true, default_value_t = 1)]
+    pub warmup: usize,
+
+    /// Rows inserted into the basic table
+    #[arg(long, env = "INSERT_COUNT", global = true, default_value_t = 1000, value_parser = positive)]
+    pub insert_count: usize,
+
+    /// Rows per multi-row INSERT statement (capped at 10000)
+    #[arg(long, env = "INSERT_BATCH_SIZE", global = true, default_value_t = 100, value_parser = positive)]
+    pub insert_batch_size: usize,
+
+    /// Rows updated per statement
+    #[arg(long, env = "UPDATE_BATCH_SIZE", global = true, default_value_t = 50, value_parser = positive)]
+    pub update_batch_size: usize,
+
+    /// Rows deleted per statement
+    #[arg(long, env = "DELETE_BATCH_SIZE", global = true, default_value_t = 50, value_parser = positive)]
+    pub delete_batch_size: usize,
+
+    /// Also run the multi-table suite (joins, aggregation, analytics)
+    #[arg(
+        long = "complex",
+        env = "ENABLE_COMPLEX_QUERIES",
+        global = true,
+        value_parser = FalseyValueParser::new()
+    )]
     pub enable_complex_queries: bool,
+
+    /// Users in the multi-table suite
+    #[arg(long, env = "USER_COUNT", global = true, default_value_t = 1000, value_parser = positive)]
     pub user_count: usize,
+
+    /// Products in the multi-table suite
+    #[arg(long, env = "PRODUCT_COUNT", global = true, default_value_t = 500, value_parser = positive)]
     pub product_count: usize,
+
+    /// Orders in the multi-table suite
+    #[arg(long, env = "ORDER_COUNT", global = true, default_value_t = 2000, value_parser = positive)]
     pub order_count: usize,
+
+    /// Directory the JSON and CSV results are written to
+    #[arg(long, env = "OUTPUT_DIR", global = true, default_value = ".")]
+    pub output_dir: PathBuf,
 }
 
 impl Default for BenchmarkConfig {
@@ -28,34 +114,16 @@ impl Default for BenchmarkConfig {
             postgres_url: None,
             sqlite_url: "sqlite::memory:".to_string(),
             iterations: 5,
+            warmup: 1,
             insert_count: 1000,
             insert_batch_size: 100,
             update_batch_size: 50,
             delete_batch_size: 50,
-            select_range_size: 100,
             enable_complex_queries: false,
             user_count: 1000,
             product_count: 500,
             order_count: 2000,
-        }
-    }
-}
-
-/// Reads a positive whole number from the environment. Unset means the
-/// default; anything that is not a whole number >= 1 is reported and ignored.
-fn env_count(name: &str, default: usize) -> usize {
-    let Ok(raw) = env::var(name) else {
-        return default;
-    };
-
-    match raw.trim().parse::<usize>() {
-        Ok(value) if value >= 1 => value,
-        _ => {
-            eprintln!(
-                "Warning: {}={:?} is not a whole number >= 1; using the default ({})",
-                name, raw, default
-            );
-            default
+            output_dir: PathBuf::from("."),
         }
     }
 }
@@ -77,37 +145,33 @@ pub fn redact_url(url: &str) -> String {
         return url.to_string();
     };
 
-    format!("{}{}:****{}", &url[..scheme_end + 3], &rest[..colon], &rest[at..])
+    format!(
+        "{}{}:****{}",
+        &url[..scheme_end + 3],
+        &rest[..colon],
+        &rest[at..]
+    )
 }
 
 impl BenchmarkConfig {
-    pub fn from_env() -> Self {
-        let defaults = Self::default();
-
-        let insert_count = env_count("INSERT_COUNT", defaults.insert_count);
-        let enable_complex_queries = env::var("ENABLE_COMPLEX_QUERIES")
-            .map(|val| val.to_lowercase() == "true" || val == "1")
-            .unwrap_or(defaults.enable_complex_queries);
-
-        Self {
-            postgres_url: env::var("POSTGRES_URL").ok(),
-            sqlite_url: env::var("SQLITE_URL").unwrap_or(defaults.sqlite_url),
-            iterations: env_count("ITERATIONS", defaults.iterations),
-            insert_count,
-            insert_batch_size: env_count("INSERT_BATCH_SIZE", defaults.insert_batch_size),
-            update_batch_size: env_count("UPDATE_BATCH_SIZE", defaults.update_batch_size),
-            delete_batch_size: env_count("DELETE_BATCH_SIZE", defaults.delete_batch_size),
-            select_range_size: insert_count / 10,
-            enable_complex_queries,
-            user_count: env_count("USER_COUNT", defaults.user_count),
-            product_count: env_count("PRODUCT_COUNT", defaults.product_count),
-            order_count: env_count("ORDER_COUNT", defaults.order_count),
+    pub fn plan(&self) -> Plan {
+        Plan {
+            iterations: self.iterations,
+            warmup: self.warmup,
         }
+    }
+
+    /// The range query covers a tenth of the basic table.
+    pub fn select_range_size(&self) -> usize {
+        self.insert_count / 10
     }
 
     pub fn print(&self) {
         println!("Benchmark Configuration:");
-        println!("  Iterations: {}", self.iterations);
+        println!(
+            "  Iterations: {} (+{} warm-up)",
+            self.iterations, self.warmup
+        );
         println!("  Insert count: {}", self.insert_count);
         println!("  Insert batch size: {}", self.insert_batch_size);
         println!("  Update batch size: {}", self.update_batch_size);
@@ -131,7 +195,7 @@ impl BenchmarkConfig {
 
 #[cfg(test)]
 mod tests {
-    use super::redact_url;
+    use super::*;
 
     #[test]
     fn redact_url_hides_password() {
@@ -147,9 +211,34 @@ mod tests {
 
     #[test]
     fn redact_url_leaves_urls_without_password() {
-        assert_eq!(redact_url("postgres://user@localhost/benchmark"), "postgres://user@localhost/benchmark");
-        assert_eq!(redact_url("postgres://localhost:5432/benchmark"), "postgres://localhost:5432/benchmark");
-        assert_eq!(redact_url("sqlite::memory:"), "sqlite::memory:");
-        assert_eq!(redact_url("sqlite:./benchmark.db?mode=rwc"), "sqlite:./benchmark.db?mode=rwc");
+        for url in [
+            "postgres://user@localhost/benchmark",
+            "postgres://localhost:5432/benchmark",
+            "sqlite::memory:",
+            "sqlite:./benchmark.db?mode=rwc",
+        ] {
+            assert_eq!(redact_url(url), url);
+        }
+    }
+
+    #[test]
+    fn cli_flags_parse_and_reject_zero() {
+        let cli = Cli::try_parse_from(["benchkit", "--iterations", "3", "--complex"]).unwrap();
+        assert_eq!(cli.config.iterations, 3);
+        assert!(cli.config.enable_complex_queries);
+
+        assert!(Cli::try_parse_from(["benchkit", "--iterations", "0"]).is_err());
+        assert!(Cli::try_parse_from(["benchkit", "--insert-count", "abc"]).is_err());
+    }
+
+    #[test]
+    fn global_flags_work_after_a_subcommand() {
+        let cli =
+            Cli::try_parse_from(["benchkit", "experiment", "--all", "--iterations", "2"]).unwrap();
+        assert_eq!(cli.config.iterations, 2);
+        assert!(matches!(
+            cli.command,
+            Some(Command::Experiment { all: true, .. })
+        ));
     }
 }

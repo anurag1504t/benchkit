@@ -14,3 +14,5 @@ colored = "3.0.0"
 rand = "0.8"
 fake = { version = "2.9", features = ["derive", "chrono"] }
 chrono = "0.4"
+clap = { version = "4.5", features = ["derive", "env"] }
+tempfile = "3"
