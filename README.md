@@ -79,7 +79,7 @@ The range query always covers a tenth of the basic table.
 
 ## Output
 
-- Terminal: a results table per database, then a side-by-side comparison when more than one ran
+- Terminal: a results table per database, then a side-by-side comparison of median times when more than one ran
 - `benchmark_results.json` and `.csv` for the standard suites, `experiment_results.json` and `.csv` for experiments, in the output directory and overwritten on every run
 
 Each result carries its suite, operation, database, any parameters (such as `batch_size`), the number of records one run processed, the statistics in milliseconds, and throughput in records per second.
@@ -115,6 +115,10 @@ Things to keep in mind when reading the numbers:
 | Name | Question |
 |------|----------|
 | `insert-strategies` | How much does the way rows are inserted matter? Compares one statement per row, the same inside a single transaction, multi-row statements of 10, 100 and 1000 rows, and on PostgreSQL `UNNEST` arrays and `COPY`. SQLite is measured both in memory and on disk (WAL, `synchronous=FULL`). |
+
+| `durability` | What does a durable commit cost? Inserts one row per transaction under each setting: PostgreSQL with `synchronous_commit` on and off and with an unlogged table; SQLite in memory and on disk with every combination of `journal_mode` (DELETE, WAL) and `synchronous` (OFF, NORMAL, FULL). Capped at 1000 rows. |
+| `scaling` | How do queries slow down as a table grows 100x, and what does an index buy? Times primary-key lookups, a full-table sum, a 100-row range scan and a top-10 query on tables of 1x, 10x and 100x `--insert-count` rows, before and after indexing the filtered column. |
+| `concurrency` | What happens when several clients work at once? Splits a fixed batch of single-row operations across 1, 2, 4, 8 and 16 clients, for read-only, read-mostly (one write in ten) and write-only mixes. SQLite runs on disk in WAL mode. |
 
 Experiments use `--iterations`, `--warmup` and `--insert-count`, create their own tables (prefixed `benchkit_exp_`) and remove them afterwards. On-disk SQLite databases live in a temporary directory that is deleted after the run.
 

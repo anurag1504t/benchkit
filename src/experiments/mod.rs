@@ -5,7 +5,10 @@
 //! durability settings. Each lives in its own file and is registered in
 //! [`all`].
 
+pub mod concurrency;
+pub mod durability;
 pub mod insert_strategies;
+pub mod scaling;
 
 use crate::config::BenchmarkConfig;
 use crate::measure::Plan;
@@ -40,6 +43,33 @@ impl Ctx {
 
         let pool = PgPoolOptions::new()
             .max_connections(max_connections)
+            .connect(url)
+            .await
+            .context("cannot connect to PostgreSQL")?;
+        Ok(Some(pool))
+    }
+
+    /// Like [`Ctx::postgres`], and runs `session_sql` on every new connection,
+    /// for per-session settings such as `SET synchronous_commit = off`.
+    pub async fn postgres_with(
+        &self,
+        max_connections: u32,
+        session_sql: &'static [&'static str],
+    ) -> Result<Option<PgPool>> {
+        let Some(url) = &self.config.postgres_url else {
+            return Ok(None);
+        };
+
+        let pool = PgPoolOptions::new()
+            .max_connections(max_connections)
+            .after_connect(move |conn, _meta| {
+                Box::pin(async move {
+                    for sql in session_sql {
+                        sqlx::query(sql).execute(&mut *conn).await?;
+                    }
+                    Ok(())
+                })
+            })
             .connect(url)
             .await
             .context("cannot connect to PostgreSQL")?;
@@ -103,5 +133,10 @@ pub trait Experiment {
 
 /// Every experiment, in the order `--all` runs them.
 pub fn all() -> Vec<Box<dyn Experiment>> {
-    vec![Box::new(insert_strategies::InsertStrategies)]
+    vec![
+        Box::new(insert_strategies::InsertStrategies),
+        Box::new(durability::Durability),
+        Box::new(scaling::Scaling),
+        Box::new(concurrency::Concurrency),
+    ]
 }

@@ -31,16 +31,16 @@ impl Reporter {
         for database in distinct(results.iter().map(|r| r.database.as_str())) {
             let rows: Vec<_> = results.iter().filter(|r| r.database == database).collect();
 
-            println!("\n{}", "=".repeat(150).bright_blue());
+            println!("\n{}", "=".repeat(160).bright_blue());
             println!(
                 "{} {}",
                 "BENCHMARK RESULTS:".bright_green().bold(),
                 database.yellow()
             );
-            println!("{}", "=".repeat(150).bright_blue());
+            println!("{}", "=".repeat(160).bright_blue());
 
             println!(
-                "{:<30} {:<10} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12} {:<14}",
+                "{:<40} {:<10} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12} {:<12} {:<14}",
                 "Operation".bold(),
                 "Records".bold(),
                 "Mean (ms)".bold(),
@@ -52,11 +52,11 @@ impl Reporter {
                 "StdDev (ms)".bold(),
                 "Records/sec".bold()
             );
-            println!("{}", "-".repeat(150));
+            println!("{}", "-".repeat(160));
 
             for result in rows {
                 println!(
-                    "{:<30} {:<10} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<14.0}",
+                    "{:<40} {:<10} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<12.2} {:<14.0}",
                     result.operation.cyan(),
                     result.records_processed,
                     result.statistics.mean,
@@ -70,10 +70,10 @@ impl Reporter {
                 );
             }
         }
-        println!("{}", "=".repeat(150).bright_blue());
+        println!("{}", "=".repeat(160).bright_blue());
     }
 
-    /// Prints mean times side by side for every database that ran, pairing
+    /// Prints median times side by side for every database that ran, pairing
     /// results by suite and operation name. Does nothing with fewer than two
     /// databases.
     pub fn print_comparison(results: &[BenchmarkResult]) {
@@ -81,12 +81,12 @@ impl Reporter {
         if databases.len() < 2 {
             return;
         }
-        let width = 32 + 18 * databases.len() + 36;
+        let width = 40 + 18 * databases.len() + 36;
 
         println!("\n{}", "=".repeat(width).bright_magenta());
         println!(
             "{}",
-            "PERFORMANCE COMPARISON (mean ms)".bright_green().bold()
+            "PERFORMANCE COMPARISON (median ms)".bright_green().bold()
         );
         println!("{}", "=".repeat(width).bright_magenta());
 
@@ -94,7 +94,7 @@ impl Reporter {
             let in_suite: Vec<_> = results.iter().filter(|r| r.suite == suite).collect();
 
             println!("\n{}", format!("Suite: {}", suite).yellow().bold());
-            print!("{:<32}", "Operation".bold());
+            print!("{:<40}", "Operation".bold());
             for database in &databases {
                 print!("{:<18}", database.bold());
             }
@@ -102,28 +102,28 @@ impl Reporter {
             println!("{}", "-".repeat(width));
 
             for operation in distinct(in_suite.iter().map(|r| r.operation.as_str())) {
-                let means: Vec<Option<f64>> = databases
+                let medians: Vec<Option<f64>> = databases
                     .iter()
                     .map(|database| {
                         in_suite
                             .iter()
                             .find(|r| r.operation == operation && r.database == *database)
-                            .map(|r| r.statistics.mean)
+                            .map(|r| r.statistics.median)
                     })
                     .collect();
 
-                print!("{:<32}", operation.cyan());
-                for mean in &means {
-                    match mean {
-                        Some(mean) => print!("{:<18.3}", mean),
+                print!("{:<40}", operation.cyan());
+                for median in &medians {
+                    match median {
+                        Some(median) => print!("{:<18.3}", median),
                         None => print!("{:<18}", "-"),
                     }
                 }
 
                 let mut ranked: Vec<(&str, f64)> = databases
                     .iter()
-                    .zip(&means)
-                    .filter_map(|(database, mean)| mean.map(|mean| (*database, mean)))
+                    .zip(&medians)
+                    .filter_map(|(database, median)| median.map(|median| (*database, median)))
                     .collect();
                 ranked.sort_by(|a, b| a.1.total_cmp(&b.1));
 
@@ -155,6 +155,7 @@ impl Reporter {
             let params = result
                 .params
                 .iter()
+                .filter(|(key, _)| !key.starts_with('_'))
                 .map(|(key, value)| format!("{}={}", key, value))
                 .collect::<Vec<_>>()
                 .join(";");
